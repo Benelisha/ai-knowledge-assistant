@@ -1,0 +1,36 @@
+{
+  "name": "ai-knowledge-assistant",
+  "version": "1.0.0",
+  "description": "Ask Doron • A local-first portfolio chatbot with FastAPI, React and FLAN-T5",
+  "scripts": {
+    "test": "python -m pytest",
+    "build": "vite build --base=./ && cp api.py dist/",
+    "dev": "vite"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Benelisha/ai-knowledge-assistant.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Benelisha/ai-knowledge-assistant/issues"
+  },
+  "homepage": "https://github.com/Benelisha/ai-knowledge-assistant#readme",
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
+  },
+  "overrides": {
+    "sharp": "^0.35.5",
+    "tar": "8.2.1"
+  }
+}
