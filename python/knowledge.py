@@ -85,4 +85,22 @@ NOTES = [
         "assistant chatbot rag model architecture browser privacy local fastapi source github",
         "Ask Doron combines FastAPI retrieval with local FLAN-T5 inference on supported browsers. The Expo interface links answers to source notes.",
     ),
+    (
+        "GitHub",
+        CODE + "/blob/main/Frontend/app/components/Orb.web.tsx",
+        "orb particles header animation visual effect graphics canvas fibonacci sphere",
+        "Doron drew a rotating sphere on HTML Canvas with 16,500 particles on desktop and 8,500 on small screens. Waves deform the surface as the pointer moves.",
+    ),
+    (
+        "GitHub",
+        CODE + "/blob/main/Frontend/app/services/inference.web.ts",
+        "grounding hallucinations accuracy prevent citations verify evidence safeguards",
+        "Ask Doron checks each generated answer against the retrieved passages. If the exact quote is missing, it shows the source text instead.",
+    ),
+    (
+        "GitHub",
+        CODE + "/blob/main/Frontend/app/services/search.ts",
+        "offline lightweight slow devices network laptop internet data saver",
+        "Once the app loads, search works offline from a bundled index. Web AI needs an initial download. Questions stay on the device.",
+    ),
 ]
