@@ -1,6 +1,11 @@
 import React, { useEffect, useRef } from "react";
 export default function Orb({ busy }: { busy: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Preserve the particle positions and rotation across chat state changes.
+  const active = useRef(busy);
+  useEffect(() => {
+    active.current = busy;
+  }, [busy]);
   useEffect(() => {
     const c = ref.current!,
       ctx = c.getContext("2d");
@@ -15,7 +20,7 @@ export default function Orb({ busy }: { busy: boolean }) {
       mx = e.clientX / innerWidth - 0.5;
       my = e.clientY / innerHeight - 0.5;
     };
-    const { sin, cos, PI } = Math;
+    const { sin, cos } = Math;
     // Fibonacci sphere, sampled more sparsely on small screens.
     const count = innerWidth < 600 ? 8500 : 16500;
     const dots = Array.from({ length: count }, (_, i) => {
@@ -45,7 +50,7 @@ export default function Orb({ busy }: { busy: boolean }) {
       if (!motion.matches) id = requestAnimationFrame(frame);
       if (now - last < 32 && last) return;
       last = now;
-      t += busy ? 0.048 : 0.012;
+      t += active.current ? 0.048 : 0.012;
       ctx.clearRect(0, 0, 800, 800);
       ctx.globalCompositeOperation = "lighter";
       const angle = t * 0.42 + mx * 0.65,
@@ -76,13 +81,20 @@ export default function Orb({ busy }: { busy: boolean }) {
         ctx.fillRect(400 + xx, 400 + yy, size, size);
       }
     }
+    // Restart the loop if reduced motion is switched off while the tab is open.
+    const restart = () => {
+      cancelAnimationFrame(id);
+      frame(0);
+    };
+    motion.addEventListener("change", restart);
     frame(0);
     window.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(id);
+      motion.removeEventListener("change", restart);
       window.removeEventListener("pointermove", move);
     };
-  }, [busy]);
+  }, []);
   return (
     <canvas
       aria-hidden="true"

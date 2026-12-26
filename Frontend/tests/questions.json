@@ -18,5 +18,13 @@
  ["Where do you live?", "", [10]],
  ["What about Python?", "", [8]],
  ["What is its backend?", "Storio", [3]],
- ["What is your salary?", "", []]
+ ["What is your salary?", "", []],
+ ["How does this app work?", "", [12]],
+ ["Which project uses FastAPI?", "", [12]],
+ ["How was the header made?", "", [13]],
+ ["How was the orb built?", "", [13]],
+ ["How do you prevent hallucinations?", "", [14]],
+ ["Can I run it offline?", "", [15]],
+ ["Does it need a laptop?", "", [15]],
+ ["What makes you a good fit?", "", [9]]
 ]

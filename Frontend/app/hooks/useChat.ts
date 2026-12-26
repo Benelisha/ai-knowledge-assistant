@@ -20,7 +20,7 @@ export function useChat() {
     if (!question) return;
     set("");
     if (
-      /\b(contact|reach out|reach you|reach him|reach doron|email|e-mail|call|phone|linkedin|whatsapp|get in touch|interview)\b/i.test(
+      /\b(contact|how (?:can|do) i hire|send (?:you|him|doron) a message|reach out|reach you|reach him|reach doron|email|e-mail|call|phone|linkedin|whatsapp|get in touch|interview)\b/i.test(
         question,
       )
     ) {

@@ -24,6 +24,8 @@ STOP = set(
     )
 )
 ALIASES = dict(
+    animation="orb",
+    animated="orb",
     llms="llm",
     ship="shipped",
     secure="security",
@@ -152,6 +154,11 @@ FOLLOW = {"it", "that", "its", "there", "more", "this", "those"}
 # Disambiguate common recruiter phrases before bag-of-words scoring.
 # The same ordered rules are included in the Expo snapshot.
 PHRASES = [
+    ("this (?:app|site|website|chatbot|assistant)", "assistant"),
+    ("ask doron", "assistant"),
+    ("(?:header|orb|particle) (?:made|built|created)", "orb"),
+    ("good fit", "fit"),
+    ("prevent hallucinations", "grounding"),
     ("programming languages?", "stack"),
     ("coding languages?", "stack"),
     ("how long", "experience"),

@@ -62,6 +62,8 @@ try {
   await page.getByText(/couldn’t find/).waitFor();
   await ask("How can I contact Doron?");
   await click("Close");
+  await ask("How can I hire you?");
+  await click("Close");
   await click("Reset chat");
   await shot("desktop");
   await page.route("**/retrieve.js", (route) => route.abort());
@@ -69,6 +71,8 @@ try {
   await click("AI projects");
   await page.locator('[data-mode="source"]').waitFor();
   assert.match(await last.innerText(), /Nirvana.*Storio/s);
+  await ask("How was the header made?");
+  await last.getByText(/16,500 particles/).waitFor();
   console.log(
     "PASS: local generation, stack, abstention, reset and no-worker fallback",
   );
