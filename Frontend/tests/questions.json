@@ -37,5 +37,12 @@
  ["Why BM25 instead of embeddings?", "", [22]],
  ["How do you avoid race conditions?", "", [23]],
  ["How does quantization help?", "", [24]],
- ["What makes Doron an AI engineer?", "", [25]]
+ ["What makes Doron an AI engineer?", "", [25]],
+ ["Does he have experience with Kubernetes?", "", []],
+ ["Which Xenova weights does this use?", "", [31]],
+ ["What is FLAN-T5?", "", [30]],
+ ["What is your current role?", "", [26]],
+ ["How does the backend work?", "GitHub", [29]],
+ ["Have you used Jetpack Compose?", "", [32]],
+ ["What came before banking?", "", [27]]
 ]

@@ -16,8 +16,8 @@ NOTES = [
     (
         "Nirvana",
         GAME,
-        "ai shipped llm llm project built generation content validation pipeline drafts",
-        "Doron built a NestJS pipeline for Nirvana that validates Gemini story drafts. Editors review the structured output before publishing versioned game content.",
+        "nirvana ai shipped llm llm project built built generation content validation pipeline drafts publish story",
+        "In Nirvana, a NestJS pipeline validates Gemini story drafts. Editors review the structured output before publishing a versioned release to players.",
     ),
     (
         "Storio",
@@ -35,19 +35,19 @@ NOTES = [
         "Sensepass",
         PROFILE,
         "finance fintech payments payments sdk enterprise migration infrastructure",
-        "At Sensepass, Doron built Android payment SDKs for enterprise partners. He maintained NestJS APIs and migrated the backend from MongoDB to PostgreSQL on AWS.",
+        "From 2019 to 2021 at Sensepass, Doron built Android payment SDKs for enterprise partners. He maintained NestJS APIs and migrated the backend from MongoDB to PostgreSQL on AWS.",
     ),
     (
         "Bank Hapoalim",
         PROFILE,
         "leadership mentoring management team agile finance banking standups training juniors",
-        "At Bank Hapoalim, Doron shipped Android banking features, led daily standups and mentored junior developers.",
+        "Doron was a Senior Android Developer at Bank Hapoalim from 2016 to 2019. He coordinated banking releases across teams and mentored junior Android developers.",
     ),
     (
         "Goldtusks",
         PROFILE,
         "security authentication auth secret protection cloud fireStore editors",
-        "Doron protected AI authoring tools with Firebase authentication, server-side admin checks and Google Cloud Secret Manager.",
+        "Only authorized editors can publish stories. Doron built the React tools with Firebase authentication and enforced permissions in NestJS. Google Cloud Secret Manager protects the AI credentials.",
     ),
     (
         "Goldtusks",
@@ -59,7 +59,7 @@ NOTES = [
         "Profile",
         PROFILE,
         "skills python python stack stack expertise tools technologies coding programming frontend backend mobile",
-        "Doron uses Python, FastAPI, Node.js and NestJS for APIs, React for web apps, and Kotlin and React Native for mobile development.",
+        "Doron uses Python, FastAPI, TypeScript, Node.js and NestJS for APIs, React for web apps, and Kotlin and React Native for mobile development.",
     ),
     (
         "Profile",
@@ -82,7 +82,7 @@ NOTES = [
     (
         "GitHub",
         CODE,
-        "assistant chatbot rag model architecture browser privacy local fastapi source github",
+        "assistant chatbot rag model project architecture browser privacy local fastapi fastapi source github",
         "Ask Doron combines FastAPI retrieval with local FLAN-T5 inference on supported browsers. The Expo interface links answers to source notes.",
     ),
     (
@@ -126,7 +126,7 @@ NOTES.extend(
             "Storio",
             BOOK,
             "429 backoff throttling limits timeout transient outages errors",
-            "Storio retries rate limits and transient provider errors with increasing delays. When retries run out, the service preserves the provider status so callers can decide what to do next.",
+            "Storio retries timeouts, rate limits and transient provider errors with increasing delays. When retries run out, the service preserves the provider status so callers can decide what to do next.",
         ),
         (
             "Storio",
@@ -174,4 +174,59 @@ NOTES.append(
         "engineering applied specialization specialist",
         "Doron specializes in production AI integration. His work spans an editor that checks generated game content, a storybook across two providers and a local question-answering system with source citations.",
     )
+)
+
+# CV highlights and public technical references. Keep private contact details out
+# of the searchable corpus and link implementation answers to the relevant file.
+NOTES.extend(
+    [
+        (
+            "Goldtusks",
+            PROFILE,
+            "current role position present freelance employer job now",
+            "Since 2022, Doron has worked as a Senior Full-Stack Developer at Goldtusks and as a freelancer. He built a prompt editor, integrated OpenAI and Gemini and led Unity developers.",
+        ),
+        (
+            "SportArena",
+            PROFILE,
+            "sportarena first earlier prior prebanking responsiveness",
+            "Before Bank Hapoalim, Doron worked at SportArena from 2014 to 2016. He connected the Android app to remote services and improved interface responsiveness.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Frontend/app/screens/ChatScreen.web.tsx",
+            "frontend ui react expo interface client",
+            "The frontend uses React and Expo. It searches a small index on your device and displays linked passages immediately, even while the model loads.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Backend/app/main.py",
+            "backend server fastapi endpoint pyodide",
+            "The backend is a Python FastAPI app. On the website, Pyodide runs its /retrieve endpoint inside a browser worker. You can also run it separately with Uvicorn.",
+        ),
+        (
+            "Google · Hugging Face",
+            "https://huggingface.co/google/flan-t5-small",
+            "flant5 flant5 origin google hugging face creator trained",
+            "Google developed FLAN-T5, a version of T5 fine-tuned to follow instructions. It reads text and generates text. Here, the Small version gets your question and the passages found by search.",
+        ),
+        (
+            "Xenova · Hugging Face",
+            "https://huggingface.co/Xenova/flan-t5-small",
+            "xenova weights download conversion",
+            "Ask Doron downloads Xenova’s ONNX conversion of Google’s model from Hugging Face. Transformers.js runs the 8-bit weights on your device. The model host supplies files and never receives your question.",
+        ),
+        (
+            "Profile",
+            PROFILE,
+            "jetpack compose native android kotlin java",
+            "Doron builds native Android interfaces with Kotlin and Jetpack Compose. His mobile toolkit also includes Java, React Native, Expo and Unity with C#.",
+        ),
+        (
+            "Profile",
+            PROFILE,
+            "sqlalchemy firestore google cloud pytest github actions automation tooling",
+            "Doron’s CV lists SQLAlchemy, PostgreSQL, MongoDB, Firebase and Firestore. He uses pytest for Python tests and GitHub Actions for CI/CD.",
+        ),
+    ]
 )

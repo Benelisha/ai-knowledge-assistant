@@ -10,6 +10,8 @@ An interactive engineering portfolio that answers questions on the visitor’s d
   <img width="30%" src="docs/images/contact.png" alt="Contact panel with email, copy address and LinkedIn">
 </p>
 
+[Read the engineering walkthrough](docs/interview-guide.md) · [Review the 30-question browser test](docs/recruiter-test.md)
+
 ## Try a technical interview
 
 Choose **AI projects** and follow the suggested questions about duplicate model calls, rate limits and moderation. Each answer describes a concrete implementation decision. The commercial source stays private.
@@ -18,7 +20,7 @@ For examples you can inspect here, ask **“Why BM25 instead of embeddings?”**
 
 ## Why two ways to answer?
 
-Waiting for a model download is a poor first impression. The app ships a small index of 26 public portfolio passages. Questions return cited evidence immediately. On supported browsers, a local model can then highlight a short answer in the evidence.
+Waiting for a model download is a poor first impression. The app ships a small index of 34 public portfolio passages. Questions return cited evidence immediately. On supported browsers, a local model can then highlight a short answer in the evidence.
 
 | Stage | Implementation | Design choice |
 | --- | --- | --- |
@@ -27,6 +29,8 @@ Waiting for a model download is a poor first impression. The app ships a small i
 | Web inference | [FastAPI worker](Frontend/public/retrieve.js) and [FLAN-T5 Small](Frontend/workers/model.js) | Run the Python endpoint in Pyodide, verify the evidence matches, then generate a short answer using quantized ONNX weights. |
 | Evidence check | [Inference service](Frontend/app/services/inference.web.ts) | Accept only a contiguous span from retrieved text. The index supplies all links. |
 | Conversation | [Shared Expo hook](Frontend/app/hooks/useChat.ts) | Carry the previous source into follow-ups, ignore stale generations and keep the last ten turns in memory. |
+
+**Model origin.** [Google’s FLAN-T5 Small](https://huggingface.co/google/flan-t5-small) follows text instructions. The web worker uses [Xenova’s ONNX version](https://huggingface.co/Xenova/flan-t5-small) with 8-bit weights. Ask “Who made FLAN-T5?” to see the model card in the conversation.
 
 **Privacy and performance.** The site runs on GitHub Pages. No API keys or laptop server are needed. The first supported question can download Python runtime files from jsDelivr and [model files from Hugging Face](https://huggingface.co/Xenova/flan-t5-small). Questions stay in the browser. Tap **On-device AI** before asking to skip those downloads. Browsers reporting data saver or less than 4 GB of memory start in search mode.
 
@@ -80,7 +84,7 @@ Open [the preview](http://127.0.0.1:8188/). For development use `npm run web` or
 
 ## Verification
 
-- **Python** runs 55 tests covering HTTP input validation, follow-ups, retrieval, unsupported questions and snapshot freshness.
-- **Expo** runs the same [39 ranking cases](Frontend/tests/questions.json) against the TypeScript implementation. These regression fixtures cover known questions. They do not measure general accuracy.
+- **Python** runs 62 tests covering HTTP input validation, follow-ups, retrieval, unsupported questions and snapshot freshness.
+- **Expo** runs the same [46 ranking cases](Frontend/tests/questions.json) against the TypeScript implementation. These regression fixtures cover known questions. They do not measure general accuracy.
 - **Chrome** checks contact links, clipboard, local generation, citations, reset and fallback with the retrieval worker blocked. With the preview running and Chrome installed, run `npm run smoke` from Frontend. Pass a live site URL after `--` to test a deployment.
 - **Native builds** can be checked with `npx expo export --platform android --platform ios --output-dir dist` from Frontend.

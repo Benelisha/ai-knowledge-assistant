@@ -25,6 +25,8 @@ export function search(question: string, previous = ""): Note[] {
   );
   if (terms.has("ai")) terms.delete("experience");
   if (terms.size === 1 && terms.has("ai")) terms.add("project");
+  if ([...terms].some((t) => t !== "experience" && t !== "coding"))
+    terms.delete("experience");
   if (terms.has("experience")) terms.delete("coding");
   if (!terms.size && previous && raw.has("more"))
     words(previous).forEach((t) => terms.add(t));
@@ -47,7 +49,7 @@ export function search(question: string, previous = ""): Note[] {
       );
       return {
         note,
-        score: total + (total && follow && previous === note.title ? 4 : 0),
+        score: total + (total && follow && previous === note.title ? 7 : 0),
       };
     })
     .sort((a, b) => b.score - a.score);
@@ -55,4 +57,38 @@ export function search(question: string, previous = ""): Note[] {
     .slice(0, 2)
     .filter((d) => d.score >= Math.max(0.5, ranked[0].score * 0.75))
     .map((d) => d.note);
+}
+
+// Keep the full passages for Python parity and model grounding. When a recruiter
+// drills into the same source, display the sentence matching the new detail.
+export function focusEvidence(
+  notes: Note[],
+  question: string,
+  previous?: Note,
+) {
+  if (!previous || notes[0]?.title !== previous.title) return notes;
+  const terms = words(question).filter(
+    (t) => t.length > 3 && !index.stop.includes(t),
+  );
+  const focused = notes.map((note) => {
+    const sentences = note.text
+      .match(/.+?(?:[.!?](?=\s|$)|$)/g)
+      ?.map((s) => s.trim()) ?? [note.text];
+    const scored = sentences
+      .map((text) => ({
+        text,
+        hits: terms.filter((term) =>
+          words(text).some((word) => word.startsWith(term.slice(0, 5))),
+        ).length,
+      }))
+      .sort((a, b) => b.hits - a.hits);
+    if (
+      note.id !== previous.id ||
+      !scored[0].hits ||
+      scored[0].hits === scored[1]?.hits
+    )
+      return note;
+    return { ...note, text: scored[0].text };
+  });
+  return focused.filter((note, i) => i === 0 || note.url !== focused[0].url);
 }

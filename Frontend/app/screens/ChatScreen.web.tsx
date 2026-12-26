@@ -23,9 +23,10 @@ function shortAnswer(question: string, notes: Note[], answer?: string) {
     answer &&
     notes.length === 1 &&
     answer.length < 64 &&
-    !/stack|skills|tools|technologies|languages|projects|experience/i.test(
-      question,
-    )
+    // A matched phrase can mean the opposite when removed from context.
+    // Only promote a verified project name for a direct identification question.
+    /^which game/i.test(question) &&
+    answer.toLowerCase() === notes[0].title.toLowerCase()
   );
 }
 

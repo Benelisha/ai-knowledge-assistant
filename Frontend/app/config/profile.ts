@@ -12,6 +12,13 @@ export const prompts = [
 
 // One optional next question lets recruiters explore a trade-off without a menu.
 export const followUps: Record<number, string> = {
+  4: "How did he protect API keys?",
+  5: "What came before banking?",
+  6: "How does Nirvana validate structured output?",
+  26: "What AI has Doron shipped?",
+  28: "And on the backend?",
+  29: "What is FLAN-T5?",
+  30: "Which Xenova weights does this use?",
   0: "How does Nirvana validate structured output?",
   1: "How do you reduce AI costs?",
   2: "How do you switch between providers?",

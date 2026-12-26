@@ -20,7 +20,7 @@ AVG = sum(map(Counter.total, INDEX)) / len(INDEX)
 STOP = set(
     tokens(
         "a an the what how when is was are does did has have been do i tell show me he his him you your doron ben elisha "
-        "in at for to it of on and or with that this from can about more give s t which why we should would our most very ever have much many any please any some been do done professional software using know share examples use used uses work worked"
+        "in at for to it of on and or with that this from can about more give s t which anyone could were happens avoid please paying there out twice why we should would our most very ever have much many any please any some been do done professional software using know share examples use used uses work worked"
     )
 )
 ALIASES = dict(
@@ -140,6 +140,8 @@ def weights(doc):
 
 
 BLOCKED = {
+    "availability",
+    "available",
     "salary",
     "age",
     "married",
@@ -164,6 +166,16 @@ FOLLOW = {"it", "that", "its", "there", "more", "this", "those"}
 # Disambiguate common recruiter phrases before bag-of-words scoring.
 # The same ordered rules are included in the Expo snapshot.
 PHRASES = [
+    ("local ai", "quantized inference"),
+    ("how does it work", "assistant"),
+    ("your work", "background"),
+    ("introduce (?:yourself|himself|doron)", "background"),
+    ("before (?:banking|(?:bank )?hapoalim)", "prebanking"),
+    ("(?:paying|pay|charged|charge) twice|same request", "duplicate"),
+    ("tim(?:e|es|ed) out", "timeout"),
+    ("flan t ?5(?: small)?", "flant5"),
+    ("who (?:can|may|is allowed to) publish", "permissions authorized"),
+    ("who (?:created|developed|made|trained)", "creator"),
     ("ai engineer(?:ing)?", "specialization"),
     ("rate limit(?:s|ing)?", "429"),
     ("structured outputs?", "structured markers"),
@@ -173,6 +185,7 @@ PHRASES = [
     ("(?:header|orb|particle) (?:made|built|created)", "orb"),
     ("good fit", "fit"),
     ("prevent hallucinations", "grounding"),
+    ("api calls?", "api"),
     ("programming languages?", "stack"),
     ("coding languages?", "stack"),
     ("how long", "experience"),
@@ -208,6 +221,12 @@ def search(question, previous=""):
         terms.discard("experience")
     if terms == {"ai"}:
         terms.add("project")
+    if (
+        len(terms) > 1
+        and "experience" in terms
+        and terms - {"experience", "coding"}
+    ):
+        terms.discard("experience")
     if "experience" in terms:
         terms.discard("coding")
     if not terms and previous and "more" in raw:
@@ -223,7 +242,7 @@ def search(question, previous=""):
         total = sum(doc["weights"].get(t, 0) for t in terms)
         # Pronouns should keep the active project, but never introduce a match.
         if total and doc["title"] == previous and raw & FOLLOW:
-            total += 4
+            total += 7
         return total
 
     ranked = sorted(DOCUMENTS, key=score, reverse=True)
