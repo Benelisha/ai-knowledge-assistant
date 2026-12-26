@@ -100,8 +100,8 @@ NOTES = [
     (
         "GitHub",
         CODE + "/blob/main/Frontend/app/services/search.ts",
-        "offline lightweight slow devices network laptop internet data saver",
-        "Once the app loads, search works offline from a bundled index. Web AI needs an initial download. Questions stay on the device.",
+        "offline lightweight slow devices network laptop internet data saver iphone",
+        "Once the app loads, search works offline from a bundled index. Native apps use search alone. Web AI needs an initial download. Questions stay on the device.",
     ),
 ]
 
@@ -155,7 +155,7 @@ NOTES.extend(
         (
             "GitHub",
             CODE + "/blob/main/Frontend/app/hooks/useChat.ts",
-            "concurrency race conditions stale queue cancellation chat memory history",
+            "concurrency parallel simultaneous overlapping flight race conditions stale queue cancellation chat memory history",
             "Ask Doron shows evidence before generation finishes. Each question gets a sequence number so a slow model response cannot overwrite a newer turn or reappear after a reset.",
         ),
         (

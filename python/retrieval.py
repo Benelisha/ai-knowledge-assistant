@@ -24,6 +24,11 @@ STOP = set(
     )
 )
 ALIASES = dict(
+    hosted="host",
+    hosting="host",
+    saved="saves",
+    books="book",
+    code="stack",
     evaluate="evaluation",
     evals="evaluation",
     test="testing",
@@ -162,7 +167,19 @@ BLOCKED = {
     "capital",
     "networth",
 }
-FOLLOW = {"it", "that", "its", "there", "more", "this", "those"}
+FOLLOW = {
+    "they",
+    "them",
+    "their",
+    "these",
+    "it",
+    "that",
+    "its",
+    "there",
+    "more",
+    "this",
+    "those",
+}
 # Disambiguate common recruiter phrases before bag-of-words scoring.
 # The same ordered rules are included in the Expo snapshot.
 PHRASES = [
@@ -221,11 +238,7 @@ def search(question, previous=""):
         terms.discard("experience")
     if terms == {"ai"}:
         terms.add("project")
-    if (
-        len(terms) > 1
-        and "experience" in terms
-        and terms - {"experience", "coding"}
-    ):
+    if len(terms) > 1 and "experience" in terms and terms - {"experience", "coding"}:
         terms.discard("experience")
     if "experience" in terms:
         terms.discard("coding")
