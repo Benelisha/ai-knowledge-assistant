@@ -1,5 +1,7 @@
 # Ask Doron · Engineering walkthrough
 
+[Trace two real questions through the code](code-tour.md)
+
 ## A 30-second answer
 
 “I built a portfolio chatbot that can answer questions without sending the conversation to a server. I wrote the retrieval service in Python with FastAPI and built the interface in React and Expo. Python exports a small search index so even a phone can show evidence immediately. On supported browsers, MiniLM matches paraphrases against the portfolio. I also built an optional RAG mode where FLAN-T5 suggests a quote and the app checks it against the source.”
