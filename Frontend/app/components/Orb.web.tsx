@@ -1,22 +1,25 @@
 import React, { useEffect, useRef } from "react";
-export default function Orb({ busy }) {
-  const ref = useRef();
+export default function Orb({ busy }: { busy: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = ref.current,
+    const c = ref.current!,
       ctx = c.getContext("2d");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let id,
+    if (!ctx) return;
+    let id = 0,
       t = 0,
       last = 0,
       mx = 0,
       my = 0;
-    const move = (e) => {
+    const move = (e: PointerEvent) => {
       mx = e.clientX / innerWidth - 0.5;
       my = e.clientY / innerHeight - 0.5;
     };
     const { sin, cos, PI } = Math;
-    const dots = Array.from({ length: 16500 }, (_, i) => {
-      const y = 1 - (2 * (i + 0.5)) / 16500,
+    // Fibonacci sphere, sampled more sparsely on small screens.
+    const count = innerWidth < 600 ? 8500 : 16500;
+    const dots = Array.from({ length: count }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / count,
         r = Math.sqrt(1 - y * y),
         a = i * 2.39996323;
       const dust = i % 9 === 0;
@@ -37,7 +40,8 @@ export default function Orb({ busy }) {
         (72 + 12 * Math.cos(i * 0.07)) +
         "%)",
     );
-    function frame(now) {
+    function frame(now: number) {
+      if (!ctx) return;
       if (!motion.matches) id = requestAnimationFrame(frame);
       if (now - last < 32 && last) return;
       last = now;
@@ -68,7 +72,7 @@ export default function Orb({ busy }) {
           (dust > 1 ? 0.36 : 0.24 + 0.34 * rim ** 3 + 0.16 * k) *
           (v < 0 ? 0.44 : 1) *
           (0.5 + 0.5 * j);
-        const size = 1.4 + j * 2.1;
+        const size = (1.4 + j * 2.1) * Math.sqrt(16500 / count);
         ctx.fillRect(400 + xx, 400 + yy, size, size);
       }
     }

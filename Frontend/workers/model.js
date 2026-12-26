@@ -1,5 +1,6 @@
 import { pipeline, env } from "@huggingface/transformers";
 env.allowLocalModels = false;
+env.backends.onnx.wasm.wasmPaths = new URL("./", self.location.href).href;
 env.backends.onnx.wasm.numThreads = 1;
 let generator;
 onmessage = async ({ data: { question, notes } }) => {

@@ -235,4 +235,8 @@ private_data/
 .DS_Store
 
 node_modules/
-public/wheels/
+Frontend/public/wheels/
+.expo/
+web-build/
+Frontend/public/inference/
+Frontend/public/python/

@@ -1,0 +1,58 @@
+import index from "../config/index.json";
+import type { Note } from "../types/chat";
+
+const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+const aliases: Record<string, string> = index.aliases;
+const documents: (Note & { weights: Record<string, number | undefined> })[] =
+  index.documents;
+const vocabulary = new Set(documents.flatMap((d) => Object.keys(d.weights)));
+
+// Reuse Python's precomputed term weights during startup and on native devices.
+// Ranking parity is exercised against the same fixtures as the API.
+export function search(question: string, previous = ""): Note[] {
+  let normalized = words(question).join(" ");
+  for (const [pattern, replacement] of index.phrases) {
+    normalized = normalized.replace(
+      new RegExp("\\b" + pattern + "\\b", "g"),
+      replacement,
+    );
+  }
+  const raw = new Set(words(normalized));
+  const terms = new Set(
+    [...raw]
+      .filter((t) => !index.stop.includes(t))
+      .map((t) => (Object.hasOwn(aliases, t) ? aliases[t] : t)),
+  );
+  if (terms.has("ai")) terms.delete("experience");
+  if (terms.size === 1 && terms.has("ai")) terms.add("project");
+  if (terms.has("experience")) terms.delete("coding");
+  if (!terms.size && previous && raw.has("more"))
+    words(previous).forEach((t) => terms.add(t));
+  if (!terms.size && raw.has("this")) terms.add("assistant");
+  if (!terms.size && ["doron", "you", "he"].some((t) => raw.has(t)))
+    terms.add("background");
+  const keys = [...terms];
+  if (
+    !keys.length ||
+    keys.some((t) => index.blocked.includes(t)) ||
+    keys.filter((t) => vocabulary.has(t)).length < keys.length * 0.45
+  )
+    return [];
+  const follow = index.follow.some((t) => raw.has(t));
+  const ranked = documents
+    .map(({ weights, ...note }) => {
+      const total = keys.reduce(
+        (s, t) => s + (Object.hasOwn(weights, t) ? (weights[t] ?? 0) : 0),
+        0,
+      );
+      return {
+        note,
+        score: total + (total && follow && previous === note.title ? 4 : 0),
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+  return ranked
+    .slice(0, 2)
+    .filter((d) => d.score >= Math.max(0.5, ranked[0].score * 0.75))
+    .map((d) => d.note);
+}

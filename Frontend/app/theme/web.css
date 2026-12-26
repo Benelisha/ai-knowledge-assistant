@@ -12,11 +12,14 @@ body {
     Arial,
     sans-serif;
 }
-#root {
+.portfolio {
+  color: #f7f5ff;
+  background-color: #090910;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
-  background: radial-gradient(ellipse at 50% 40%, #21193166, transparent 62%);
+  background: #090910
+    radial-gradient(ellipse at 50% 40%, #21193166, transparent 62%);
   overflow: hidden;
 }
 header,
@@ -281,4 +284,98 @@ strong {
 strong ~ div p {
   font-size: 15px;
   color: #cfc9dd;
+}
+header a {
+  font-size: 16px;
+}
+.contact {
+  color: #17121e;
+  background: #e8deff;
+  padding: 10px 15px;
+  border-radius: 100px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.contact:hover:not(:disabled) {
+  color: #17121e;
+}
+footer button {
+  font-size: 12px;
+  color: #a8a1bc;
+}
+dialog {
+  padding: 0;
+  border: 1px solid #4d4461;
+  border-radius: 22px;
+  background: #191723;
+  color: #f5f1ff;
+  width: min(360px, 94vw);
+  box-shadow: 0 32px 120px #0009;
+}
+dialog::backdrop {
+  background: #07050ebb;
+  backdrop-filter: blur(10px);
+}
+.card {
+  padding: 10px 20px;
+}
+.card a,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.row {
+  justify-content: space-between;
+  min-height: 58px;
+}
+.row + .row {
+  border-top: 1px solid #ffffff14;
+  font-size: 15px;
+  color: #d7cbff;
+}
+.row button {
+  width: 40px;
+  height: 42px;
+}
+@media (max-width: 550px) {
+  nav {
+    gap: 13px;
+  }
+  header {
+    padding: 15px;
+  }
+  header a {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .contact {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}
+.portfolio {
+  width: 100vw;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: auto;
+}
+.contact svg {
+  color: inherit;
+  width: 16px;
+}
+@media (max-height: 600px) {
+  .chat .orb {
+    display: none;
+  }
+  section {
+    height: calc(100dvh - 205px);
+    min-height: 100px;
+  }
+  header {
+    padding-block: 10px;
+  }
+  footer {
+    padding: 10px;
+  }
 }

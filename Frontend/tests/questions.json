@@ -1,0 +1,22 @@
+[
+ ["What AI has Doron shipped?", "", [1,2]],
+ ["Which game reached a million downloads?", "", [0]],
+ ["Why should we hire you?", "", [9]],
+ ["How long has he been coding?", "", [9]],
+ ["Did he work in fintech?", "", [4]],
+ ["Has he ever led a team?", "", [5]],
+ ["How does he protect API keys?", "", [6]],
+ ["How do you use AI?", "", [1,2]],
+ ["What is Storio?", "", [2,3]],
+ ["What languages do you speak?", "", [11]],
+ ["What programming languages?", "", [8]],
+ ["How does he handle failed model requests?", "", [3]],
+ ["Have you used Rust?", "", []],
+ ["What is your favorite food?", "", []],
+ ["What is your most successful project?", "", [0]],
+ ["Which model powers this chatbot?", "", [12]],
+ ["Where do you live?", "", [10]],
+ ["What about Python?", "", [8]],
+ ["What is its backend?", "Storio", [3]],
+ ["What is your salary?", "", []]
+]

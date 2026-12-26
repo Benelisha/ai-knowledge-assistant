@@ -10,9 +10,17 @@ async function start() {
     wheel("fastapi-0.115.12"),
     wheel("starlette-0.46.2"),
   ]);
-  py.runPython(await (await fetch("./api.py")).text());
+  py.FS.mkdir("app");
+  py.FS.writeFile("app/__init__.py", "");
+  await Promise.all(
+    ["main", "retrieval", "knowledge"].map(async (name) => {
+      const source = await fetch("./python/" + name + ".py");
+      if (!source.ok) throw new Error("Python module unavailable");
+      py.FS.writeFile("app/" + name + ".py", await source.text());
+    }),
+  );
   return py.runPython(`
-import json
+from app.main import app
 async def request(payload):
     out = []
     async def send(message):

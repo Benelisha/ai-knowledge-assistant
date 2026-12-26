@@ -1,0 +1,57 @@
+{
+  "name": "ai-knowledge-assistant",
+  "version": "1.0.0",
+  "description": "Ask Doron • A local-first portfolio chatbot with FastAPI, React and FLAN-T5",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "compile": "tsc --noEmit",
+    "prepareWeb": "sh scripts/prepare.sh && node scripts/bundle.mjs",
+    "build:web": "npm run prepareWeb && expo export --platform web --output-dir web-build && node scripts/paths.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "test": "node tests/search.mjs",
+    "preweb": "npm run prepareWeb"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Benelisha/ai-knowledge-assistant.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/Benelisha/ai-knowledge-assistant/issues"
+  },
+  "homepage": "https://github.com/Benelisha/ai-knowledge-assistant#readme",
+  "dependencies": {
+    "@expo/metro-runtime": "~55.0.9",
+    "@huggingface/transformers": "^3.8.1",
+    "expo": "~55.0.15",
+    "expo-clipboard": "~55.0.13",
+    "lucide-react": "^1.96.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "esbuild": "^0.28.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "sharp": "^0.35.5",
+    "tar": "8.2.1",
+    "glob@13": "^14.0.6",
+    "minimatch@10": "^11.0.8",
+    "@expo/cli": {
+      "zod": "^4.6.6"
+    }
+  },
+  "private": true,
+  "main": "index.tsx"
+}

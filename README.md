@@ -1,49 +1,74 @@
 # Ask Doron
 
-[**Try the live chatbot**](https://benelisha.github.io/ai-knowledge-assistant/) · [Browse the portfolio notes](api.py) · [See the retrieval tests](test_api.py)
+[**Open the live chatbot**](https://benelisha.github.io/ai-knowledge-assistant/) · [Python API](Backend/app/main.py) · [Expo app](Frontend/app/screens/ChatScreen.web.tsx) · [Contact me](https://www.linkedin.com/in/doronbenelisha/)
 
-Ask a question about my work. Try **“Which game reached a million downloads?”** The assistant answers **Nirvana** and links to Google Play so you can check the number. Retrieval and generation both run on your device.
+An interactive engineering portfolio that answers questions on the visitor’s device. Try **“Which game reached a million downloads?”** You’ll get **Nirvana**, a supporting passage and a link to Google Play.
 
 <p>
-  <img width="32%" src="docs/images/home.png" alt="Ask Doron on mobile with a reactive particle orb and three starter questions">
-  <img width="32%" src="docs/images/answer.png" alt="Answer naming Nirvana with the download figure and a link to Google Play">
+  <img width="30%" src="docs/images/home.png" alt="Mobile home screen with a particle orb, questions and Contact button">
+  <img width="30%" src="docs/images/answer.png" alt="Nirvana answer and a link to the game listing">
+  <img width="30%" src="docs/images/contact.png" alt="Contact panel with email, copy address and LinkedIn">
 </p>
 
-## How it works
+## Why two ways to answer?
 
-1. React sends the question and previous source title to a Web Worker. Pyodide runs a FastAPI ASGI request inside that worker. The same Python endpoint also runs under Uvicorn.
-2. BM25 ranks 13 short passages using title, search terms and text. Up to two passages appear immediately. A small set of synonyms helps match questions to the notes.
-3. A second worker runs [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small) with quantized weights via Transformers.js and WebAssembly. The prompt contains the question and retrieved text.
-4. The interface only shows generated spans found in the retrieved passages. Short answers appear above the evidence or as highlights within it. Source links come from the index. If generation fails or lacks support, the passages stay visible. If retrieval finds no match, the assistant declines to answer.
+Waiting for a model download is a poor first impression. The app ships a small index of 13 public portfolio passages. Questions return cited evidence immediately. On supported browsers, a local model can then highlight a short answer in the evidence.
 
-The first visit downloads Python runtime files from jsDelivr. The first supported question also downloads model files from Hugging Face. These downloads can take time on mobile. The chat keeps up to ten turns in memory. No API key, remote inference endpoint or chat database is required.
+| Stage | Implementation | Design choice |
+| --- | --- | --- |
+| Index | [Python BM25](Backend/app/retrieval.py) | Compute term weights once and export them with phrase rules and aliases. |
+| Search | [TypeScript](Frontend/app/services/search.ts) | Rank up to two passages synchronously, even without a network connection after the app loads. |
+| Web inference | [FastAPI worker](Frontend/public/retrieve.js) and [FLAN-T5 Small](Frontend/workers/model.js) | Run the Python endpoint in Pyodide, verify the evidence matches, then generate a short answer using quantized ONNX weights. |
+| Evidence check | [Inference service](Frontend/app/services/inference.web.ts) | Accept only a contiguous span from retrieved text. The index supplies all links. |
+| Conversation | [Shared Expo hook](Frontend/app/hooks/useChat.ts) | Carry the previous source into follow-ups, ignore stale generations and keep the last ten turns in memory. |
 
-**Limits** · Keyword retrieval can miss paraphrases. A matching span can still be incomplete or irrelevant. The notes are a curated account of my work. Store links verify product details, while engineering details are self-reported.
+**Privacy and performance.** The site runs on GitHub Pages. No API keys or laptop server are needed. The first supported question can download Python runtime files from jsDelivr and [model files from Hugging Face](https://huggingface.co/Xenova/flan-t5-small). Questions stay in the browser. Tap **On-device AI** before asking to skip those downloads. Browsers reporting data saver or less than 4 GB of memory start in search mode.
+
+**Scope.** Native Android and iOS use the shared local search engine and contact controls. The particle canvas, Python worker and model run on the web. Keyword matching can miss paraphrases. A matching quote can still be incomplete. Product listings verify public details, while engineering contributions are self-reported.
 
 ## Run locally
 
-Use Python 3.12 with pip, Node.js 22.12+ and a recent browser. No environment variables are required.
+Use Python 3.12 with pip, Node.js 22.12+ and npm. No environment variables are required.
+
+### Backend
 
 ```sh
+cd Backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-sh prepare.sh
-npm ci --ignore-scripts
-npm run build
-python -m http.server 8187 --bind 127.0.0.1 --directory dist
+python -m pytest -q
+uvicorn app.main:app
 ```
 
-Open [localhost](http://127.0.0.1:8187/). The preparation script downloads the two pure Python wheels used by the browser. GitHub Pages serves the contents of `dist/` from the `gh-pages` branch with an empty `.nojekyll` file.
-
-## Verify
-
-With the virtual environment active, run `python -m pytest -q` for retrieval, follow-up, abstention and input validation tests. With Chrome installed and the site running, use `node smoke.mjs` to exercise real local generation and the mobile and desktop layouts. Pass a URL to test another deployment.
-
-To inspect retrieval independently, run `uvicorn api:app` and open [the API docs](http://127.0.0.1:8000/docs).
+Open [Swagger UI](http://127.0.0.1:8000/docs) or send a request in another terminal.
 
 ```sh
 curl -s http://127.0.0.1:8000/retrieve \
   -H 'Content-Type: application/json' \
-  -d '{"question":"Which game reached a million downloads?"}'
+  -d '{"question":"What is its backend?", "previous":"Storio"}'
 ```
+
+The API returns ranked passages with IDs, source URLs and text. An empty result signals insufficient evidence. To update facts, edit [knowledge.py](Backend/app/knowledge.py), then run `python export_index.py` from Backend. Commit the updated snapshot with the Python change.
+
+### Frontend
+
+In a separate terminal, start at the repository root.
+
+```sh
+cd Frontend
+npm ci --ignore-scripts
+npm run compile
+npm test
+npm run build:web
+python3 -m http.server 8188 --bind 127.0.0.1 --directory web-build
+```
+
+Open [the preview](http://127.0.0.1:8188/). For development use `npm run web` or `npm start` for Expo’s device launcher. The frontend runs independently of Uvicorn. The web build stages browser dependencies, exports Metro bundles and rewrites paths for GitHub Pages. Publish the contents of `Frontend/web-build/`, including `.nojekyll`, at the root of `gh-pages`.
+
+## Verification
+
+- **Python** runs 36 tests covering HTTP input validation, follow-ups, retrieval, unsupported questions and snapshot freshness.
+- **Expo** runs the same [20 ranking cases](Frontend/tests/questions.json) against the TypeScript implementation. These regression fixtures cover known questions. They do not measure general accuracy.
+- **Chrome** checks contact links, clipboard, local generation, citations, reset and fallback with the retrieval worker blocked. With the preview running and Chrome installed, run `npm run smoke` from Frontend. Pass a live site URL after `--` to test a deployment.
+- **Native builds** can be checked with `npx expo export --platform android --platform ios --output-dir dist` from Frontend.

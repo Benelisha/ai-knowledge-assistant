@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Ask Doron",
+    "slug": "ask-doron",
+    "version": "2.0.0",
+    "userInterfaceStyle": "dark",
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}
