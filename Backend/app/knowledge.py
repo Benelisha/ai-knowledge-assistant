@@ -58,7 +58,7 @@ NOTES = [
     (
         "Profile",
         PROFILE,
-        "skills stack stack expertise tools technologies coding programming frontend backend mobile",
+        "skills python python stack stack expertise tools technologies coding programming frontend backend mobile",
         "Doron uses Python, FastAPI, Node.js and NestJS for APIs, React for web apps, and Kotlin and React Native for mobile development.",
     ),
     (
@@ -104,3 +104,74 @@ NOTES = [
         "Once the app loads, search works offline from a bundled index. Web AI needs an initial download. Questions stay on the device.",
     ),
 ]
+
+# Engineering interview evidence. Keep one decision per passage so follow-ups
+# can surface a different detail without forcing a long answer on mobile.
+# Append rather than reorder: the exported index uses stable positional IDs.
+NOTES.extend(
+    [
+        (
+            "Nirvana",
+            GAME,
+            "idempotency idempotent cache caching duplicate duplicate repeated costs spending tokens",
+            "In Nirvana, repeating a completed generation request with the same idempotency key returns the cached result. A test checks that Gemini is never called on that path.",
+        ),
+        (
+            "Nirvana",
+            GAME,
+            "structured schema constraints markers corruption guardrails validation malformed output",
+            "Nirvana checks generated text for protected game markers. If Gemini changes one, the service restores the original field so the edit cannot break that reference.",
+        ),
+        (
+            "Storio",
+            BOOK,
+            "429 backoff throttling limits timeout transient outages errors",
+            "Storio retries rate limits and transient provider errors with increasing delays. When retries run out, the service preserves the provider status so callers can decide what to do next.",
+        ),
+        (
+            "Storio",
+            BOOK,
+            "adapter providers portability switching interoperability abstraction compatibility temperature",
+            "Storio translates requests and responses between OpenAI and Gemini formats. When a model rejects the temperature setting, the adapter retries once without it.",
+        ),
+        (
+            "Storio",
+            BOOK,
+            "moderation refusal safety blocked policy content filtering",
+            "Storio treats an image moderation refusal as a distinct result. That keeps a policy decision separate from an outage that might justify a retry.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Frontend/tests/questions.json",
+            "evaluation evaluation testing tests quality regression parity benchmarks measure accuracy",
+            "Doron runs the same questions through Python and TypeScript and checks the ranked source IDs. Cases include follow-ups and questions that should return no answer. These tests measure retrieval behavior, not general model accuracy.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Backend/app/retrieval.py",
+            "bm25 ranking retrieval embeddings vector vectors tradeoffs algorithm",
+            "For this small portfolio, Doron chose BM25 over a vector database. Python precomputes term weights so Expo can rank passages immediately. The trade-off is that unfamiliar paraphrases can miss.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Frontend/app/hooks/useChat.ts",
+            "concurrency race conditions stale queue cancellation chat memory history",
+            "Ask Doron shows evidence before generation finishes. Each question gets a sequence number so a slow model response cannot overwrite a newer turn or reappear after a reset.",
+        ),
+        (
+            "GitHub",
+            CODE + "/blob/main/Frontend/workers/model.js",
+            "quantized quantization wasm onnx flan t5 inference transformers latency performance",
+            "The web app runs quantized FLAN-T5 Small in a separate worker using WebAssembly. The interface stays responsive during inference, and search still works if the model cannot load.",
+        ),
+    ]
+)
+
+NOTES.append(
+    (
+        "GitHub",
+        CODE,
+        "engineering applied specialization specialist",
+        "Doron specializes in production AI integration. His work spans an editor that checks generated game content, a storybook across two providers and a local question-answering system with source citations.",
+    )
+)

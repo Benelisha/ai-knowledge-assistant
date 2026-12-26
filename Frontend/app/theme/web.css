@@ -379,3 +379,13 @@ dialog::backdrop {
     padding: 10px;
   }
 }
+
+.followUp {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid #b29bff45;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #d8caff;
+  text-align: left;
+}

@@ -71,6 +71,10 @@ try {
   await click("AI projects");
   await page.locator('[data-mode="source"]').waitFor();
   assert.match(await last.innerText(), /Nirvana.*Storio/s);
+  await click("How do you reduce AI costs?");
+  await last.getByText(/cached result/).waitFor();
+  await click("How do you deal with rate limits?");
+  await last.getByText(/increasing delays/).waitFor();
   await ask("How was the header made?");
   await last.getByText(/16,500 particles/).waitFor();
   console.log(

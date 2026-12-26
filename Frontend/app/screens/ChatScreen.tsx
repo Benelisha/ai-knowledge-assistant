@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
-import { profile, prompts } from "../config/profile";
+import { profile, prompts, followUps } from "../config/profile";
 import { useChat } from "../hooks/useChat";
 
 function Button({ label, action }: { label: string; action: () => void }) {
@@ -29,6 +29,7 @@ function Button({ label, action }: { label: string; action: () => void }) {
 
 export default function ChatScreen() {
   const { messages, value, set, ask, reset, contact, setContact } = useChat();
+  const next = followUps[messages.at(-1)?.notes[0]?.id ?? -1];
   const scroll = useRef<ScrollView>(null);
   return (
     <SafeAreaProvider>
@@ -91,6 +92,7 @@ export default function ChatScreen() {
                 ))}
               </View>
             ))}
+            {next && <Button label={next} action={() => ask(next)} />}
           </ScrollView>
           <View style={styles.row}>
             {!!messages.length && <Button label="Reset" action={reset} />}

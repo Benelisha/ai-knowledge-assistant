@@ -26,5 +26,16 @@
  ["How do you prevent hallucinations?", "", [14]],
  ["Can I run it offline?", "", [15]],
  ["Does it need a laptop?", "", [15]],
- ["What makes you a good fit?", "", [9]]
+ ["What makes you a good fit?", "", [9]],
+ ["How do you reduce AI costs?", "", [16]],
+ ["How do you handle duplicate requests?", "", [16]],
+ ["How does Nirvana validate structured output?", "", [17]],
+ ["How do you deal with rate limits?", "", [18]],
+ ["How do you switch between providers?", "", [19]],
+ ["How do you handle image moderation?", "", [20]],
+ ["How do you evaluate your RAG system?", "", [21,12]],
+ ["Why BM25 instead of embeddings?", "", [22]],
+ ["How do you avoid race conditions?", "", [23]],
+ ["How does quantization help?", "", [24]],
+ ["What makes Doron an AI engineer?", "", [25]]
 ]

@@ -12,7 +12,7 @@ import ShieldCheck from "lucide-react/icons/shield-check";
 import Orb from "../components/Orb.web";
 import { Contact } from "../components/Contact.web";
 import { useChat } from "../hooks/useChat";
-import { profile, prompts } from "../config/profile";
+import { profile, prompts, followUps } from "../config/profile";
 import type { Note } from "../types/chat";
 import "../theme/web.css";
 
@@ -59,6 +59,7 @@ export default function ChatScreen() {
   useEffect(() => {
     log.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
   }, [messages]);
+  const next = followUps[messages.at(-1)?.notes[0]?.id ?? -1];
   return (
     <div className="portfolio">
       <header>
@@ -124,6 +125,12 @@ export default function ChatScreen() {
                   <p>{answer}</p>
                 ) : (
                   <i aria-label="Searching" />
+                )}
+                {i === messages.length - 1 && next && (
+                  <button className="followUp" onClick={() => ask(next)}>
+                    {next}
+                    <ArrowUpRight size={15} />
+                  </button>
                 )}
               </article>
             ))}

@@ -10,9 +10,15 @@ An interactive engineering portfolio that answers questions on the visitor’s d
   <img width="30%" src="docs/images/contact.png" alt="Contact panel with email, copy address and LinkedIn">
 </p>
 
+## Try a technical interview
+
+Choose **AI projects** and follow the suggested questions about duplicate model calls, rate limits and moderation. Each answer describes a concrete implementation decision. The commercial source stays private.
+
+For examples you can inspect here, ask **“Why BM25 instead of embeddings?”** and **“How do you evaluate your RAG system?”**. The answers link to the [ranking code](Backend/app/retrieval.py) and [shared test cases](Frontend/tests/questions.json).
+
 ## Why two ways to answer?
 
-Waiting for a model download is a poor first impression. The app ships a small index of 16 public portfolio passages. Questions return cited evidence immediately. On supported browsers, a local model can then highlight a short answer in the evidence.
+Waiting for a model download is a poor first impression. The app ships a small index of 26 public portfolio passages. Questions return cited evidence immediately. On supported browsers, a local model can then highlight a short answer in the evidence.
 
 | Stage | Implementation | Design choice |
 | --- | --- | --- |
@@ -74,7 +80,7 @@ Open [the preview](http://127.0.0.1:8188/). For development use `npm run web` or
 
 ## Verification
 
-- **Python** runs 44 tests covering HTTP input validation, follow-ups, retrieval, unsupported questions and snapshot freshness.
-- **Expo** runs the same [28 ranking cases](Frontend/tests/questions.json) against the TypeScript implementation. These regression fixtures cover known questions. They do not measure general accuracy.
+- **Python** runs 55 tests covering HTTP input validation, follow-ups, retrieval, unsupported questions and snapshot freshness.
+- **Expo** runs the same [39 ranking cases](Frontend/tests/questions.json) against the TypeScript implementation. These regression fixtures cover known questions. They do not measure general accuracy.
 - **Chrome** checks contact links, clipboard, local generation, citations, reset and fallback with the retrieval worker blocked. With the preview running and Chrome installed, run `npm run smoke` from Frontend. Pass a live site URL after `--` to test a deployment.
 - **Native builds** can be checked with `npx expo export --platform android --platform ios --output-dir dist` from Frontend.

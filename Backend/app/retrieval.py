@@ -24,6 +24,16 @@ STOP = set(
     )
 )
 ALIASES = dict(
+    evaluate="evaluation",
+    evals="evaluation",
+    test="testing",
+    tested="testing",
+    benchmark="benchmarks",
+    duplicates="duplicate",
+    cost="costs",
+    cached="caching",
+    timeouts="timeout",
+    hallucination="hallucinations",
     animation="orb",
     animated="orb",
     llms="llm",
@@ -154,6 +164,10 @@ FOLLOW = {"it", "that", "its", "there", "more", "this", "those"}
 # Disambiguate common recruiter phrases before bag-of-words scoring.
 # The same ordered rules are included in the Expo snapshot.
 PHRASES = [
+    ("ai engineer(?:ing)?", "specialization"),
+    ("rate limit(?:s|ing)?", "429"),
+    ("structured outputs?", "structured markers"),
+    ("switch (?:between )?(?:ai |llm )?providers", "adapter"),
     ("this (?:app|site|website|chatbot|assistant)", "assistant"),
     ("ask doron", "assistant"),
     ("(?:header|orb|particle) (?:made|built|created)", "orb"),
