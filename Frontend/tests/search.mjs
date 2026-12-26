@@ -8,7 +8,7 @@ const result = await build({
   bundle: true,
   format: "esm",
 });
-const { search, focusEvidence } = await import(
+const { search, focusEvidence, compare } = await import(
   "data:text/javascript;base64," +
     Buffer.from(result.outputFiles[0].contents).toString("base64")
 );
@@ -34,3 +34,34 @@ for (const [topic, question, keep, omit] of [
     "Original source must remain intact",
   );
 }
+
+const queryBundle = await build({
+  entryPoints: ["app/services/query.ts"],
+  write: false,
+  bundle: true,
+  format: "esm",
+});
+const { normalize, resolveQuery, supported } = await import(
+  "data:text/javascript;base64," +
+    Buffer.from(queryBundle.outputFiles[0].contents).toString("base64")
+);
+for (const [typo, fixed] of [
+  ["Nirvnaa", "nirvana"],
+  ["Pyton", "python"],
+  ["Firebasse", "firebase"],
+  ["Hapxalim", "hapoalim"],
+  ["iPhone", "iphone"],
+  ["Go", "go"],
+  ["Rust", "rust"],
+]) {
+  assert.equal(normalize(typo), fixed);
+}
+assert.deepEqual(supported("weekly impressions", search("Nirvana")), []);
+assert.equal(
+  resolveQuery("what about nirvana there", search("Storio")[0]).previous,
+  "",
+);
+const comparison = compare(["Kotlin", "PostgreSQL"]);
+assert.match(comparison[0].text, /Kotlin/);
+assert.match(comparison[1].text, /PostgreSQL/);
+assert.deepEqual(compare(["Android", "Elixir"]), []);

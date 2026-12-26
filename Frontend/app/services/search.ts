@@ -1,3 +1,4 @@
+import { supported } from "./query";
 import index from "../config/index.json";
 import type { Note } from "../types/chat";
 
@@ -91,4 +92,24 @@ export function focusEvidence(
     return { ...note, text: scored[0].text };
   });
   return focused.filter((note, i) => i === 0 || note.url !== focused[0].url);
+}
+
+export function compare(parts: string[]): Note[] {
+  const winners = parts.map((part) => supported(part, search(part))[0]);
+  if (winners.some((note) => !note)) return [];
+  if (winners[0].id !== winners[1].id) return winners;
+  // If both halves match the same note, rank only the remaining terms.
+  const shared = documents.find((doc) => doc.id === winners[0].id)!;
+  const distinct = parts.map((part) => {
+    const terms = words(part).filter(
+      (t) =>
+        !index.stop.includes(t) &&
+        !Object.hasOwn(
+          shared.weights,
+          Object.hasOwn(aliases, t) ? aliases[t] : t,
+        ),
+    );
+    return supported(part, search(terms.join(" ")))[0] ?? shared;
+  });
+  return distinct[0].id === distinct[1].id ? [winners[0]] : distinct;
 }

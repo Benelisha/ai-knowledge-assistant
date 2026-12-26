@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
+import { normalize, resolveQuery, supported } from "../services/query";
 import { followUps } from "../config/profile";
-import { search, focusEvidence } from "../services/search";
+import { search, focusEvidence, compare } from "../services/search";
 import { supportsInference, refine } from "../services/inference";
 import type { Turn } from "../types/chat";
 
@@ -20,9 +21,10 @@ export function useChat() {
     const question = input.trim().slice(0, 220);
     if (!question) return;
     set("");
+    const normalized = normalize(question);
     if (
-      /\b(contact|how (?:can|do) i hire|send (?:you|him|doron) a message|reach out|reach you|reach him|reach doron|email|e-mail|schedule a call|call (?:you|him|doron)|phone|linkedin|whatsapp|get in touch|interview)\b/i.test(
-        question,
+      /\b(contact|how (?:can|do) i hire|send (?:you|him|doron) a message|reach out|reach you|reach him|reach doron|email|e-mail|(?:book|schedule|arrange|set up|have) (?:a )?(?:quick |short )?call|call (?:you|him|doron)|phone|linkedin|whatsapp|get in touch|interview)\b/i.test(
+        normalized,
       )
     ) {
       setContact(true);
@@ -31,24 +33,39 @@ export function useChat() {
     // Keep the original wording in the transcript. Resolve short follow-ups
     // once so the in-memory search and Python worker see the same query.
     const last = [...messages].reverse().find((m) => m.notes.length)?.notes[0];
-    const previous = last?.title || "";
+
     const more =
       /^(?:yes|go on|more|tell me more|please elaborate|more details)[.!? ]*$/i.test(
         question,
       );
-    const query = (more && last && followUps[last.id]) || question;
+    const { query, previous } = resolveQuery(
+      (more && last && followUps[last.id]?.toLowerCase()) || normalized,
+      last,
+    );
     const greeting = /^(?:hi|hello|hey)[.! ]*$/i.test(question);
     const thanks = /^(?:thanks|thank you|thank you very much)[.! ]*$/i.test(
       question,
     );
-    const notes = greeting || thanks ? [] : search(query, previous);
-    const visible = focusEvidence(notes, query, last);
+    const parts = query
+      .split(/\b(?:vs|versus|compared (?:with|to))\b/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const comparing = parts.length === 2;
+    // Answer comparisons from two independent sources. Never pass one side's
+    // evidence off as the answer to both halves of a question.
+    const notes =
+      greeting || thanks
+        ? []
+        : comparing
+          ? compare(parts)
+          : supported(query, search(query, previous));
+    const visible = comparing ? notes : focusEvidence(notes, query, last);
     const id = ++sequence.current;
     const turn = {
       question,
       id,
       notes: visible,
-      done: !notes.length || !ai,
+      done: comparing || !notes.length || !ai,
       answer: notes.length
         ? undefined
         : greeting

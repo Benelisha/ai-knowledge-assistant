@@ -1,5 +1,7 @@
 import { chromium } from "playwright";
-import cases from "./interview.json" with { type: "json" };
+import regression from "./interview.json" with { type: "json" };
+import challenge from "./challenge.json" with { type: "json" };
+const cases = process.env.CHALLENGE ? challenge : regression;
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
