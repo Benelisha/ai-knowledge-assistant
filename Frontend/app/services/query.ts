@@ -107,6 +107,14 @@ export function resolveQuery(text: string, last?: Note) {
 // A number elsewhere in a passage is not evidence for a requested metric.
 export function supported(query: string, notes: Note[]) {
   const evidence = notes.map((n) => n.text.toLowerCase()).join(" ");
+  // An install count cannot substantiate income, pricing or other money claims.
+  if (
+    /\b(earn(?:ed|s|ings)?|gross(?:ed)?|profit|revenue|income|wages?|price|pricing|budget)\b/.test(
+      query,
+    ) &&
+    !/[$€£]|\b(usd|brl|dollars?|euros?)\b/.test(evidence)
+  )
+    return [];
   const units =
     query.match(
       /\b(daily|weekly|monthly|annual|active|concurrent|peak|average|percent|revenue|budget|profit|headcount|pricing)\b/g,

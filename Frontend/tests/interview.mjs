@@ -28,7 +28,7 @@ try {
     else {
       const turn = page.locator("article").last();
       await turn
-        .locator("[data-mode=loading]")
+        .and(page.locator("[data-mode=loading]"))
         .waitFor({ state: "hidden", timeout: 135000 });
       answer = (await turn.locator(".evidence, :scope > p").first().innerText())
         .replace(/\s+/g, " ")

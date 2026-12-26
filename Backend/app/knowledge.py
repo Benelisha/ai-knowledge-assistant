@@ -82,8 +82,8 @@ NOTES = [
     (
         "GitHub",
         CODE,
-        "assistant chatbot rag model project architecture browser privacy local fastapi fastapi source github",
-        "Ask Doron combines FastAPI retrieval with local FLAN-T5 inference on supported browsers. The Expo interface links answers to source notes.",
+        "assistant chatbot default minilm model model rag rag project architecture browser privacy local fastapi fastapi source github",
+        "Ask Doron uses React and Expo for instant search. MiniLM matches paraphrases by default on supported browsers. Optional FLAN-T5 mode checks sources through FastAPI and suggests a short quote.",
     ),
     (
         "GitHub",
@@ -150,7 +150,7 @@ NOTES.extend(
             "GitHub",
             CODE + "/blob/main/Backend/app/retrieval.py",
             "bm25 ranking retrieval embeddings vector vectors tradeoffs algorithm",
-            "For this small portfolio, Doron chose BM25 over a vector database. Python precomputes term weights so Expo can rank passages immediately. The trade-off is that unfamiliar paraphrases can miss.",
+            "For this small portfolio, Doron chose BM25 over a vector database. Python precomputes term weights so Expo can rank passages immediately. MiniLM adds semantic matching without a hosted vector database.",
         ),
         (
             "GitHub",
@@ -162,7 +162,7 @@ NOTES.extend(
             "GitHub",
             CODE + "/blob/main/Frontend/workers/model.js",
             "quantized quantization wasm onnx flan t5 inference transformers latency performance",
-            "The web app runs quantized FLAN-T5 Small in a separate worker using WebAssembly. The interface stays responsive during inference, and search still works if the model cannot load.",
+            "A WebAssembly worker runs MiniLM L3 for semantic matching or FLAN-T5 Small for short quotes. The interface stays responsive during inference, and search still works if the model cannot load.",
         ),
     ]
 )
@@ -201,8 +201,8 @@ NOTES.extend(
         (
             "GitHub",
             CODE + "/blob/main/Backend/app/main.py",
-            "backend server fastapi endpoint pyodide",
-            "The backend is a Python FastAPI app. On the website, Pyodide runs its /retrieve endpoint inside a browser worker. You can also run it separately with Uvicorn.",
+            "backend backend server fastapi endpoint pyodide",
+            "The backend is a Python FastAPI app. In FLAN-T5 mode, Pyodide runs its /retrieve endpoint inside a browser worker. You can also run it separately with Uvicorn.",
         ),
         (
             "Google · Hugging Face",

@@ -389,3 +389,46 @@ dialog::backdrop {
   color: #d8caff;
   text-align: left;
 }
+footer button {
+  min-height: 36px;
+}
+.build {
+  width: min(410px, 94vw);
+  max-height: 90dvh;
+}
+.build p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #c7c1d7;
+  margin: 8px 0 13px;
+}
+.build small,
+.evidence small {
+  color: #c3aaff;
+  font-size: 12px;
+}
+.build a {
+  color: #d6c5ff;
+  font-size: 13px;
+}
+.choices {
+  display: grid;
+  gap: 6px;
+}
+.choices button {
+  min-height: 43px;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border: 1px solid #ffffff18;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.choices span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.choices [aria-pressed="true"] {
+  background: #322746;
+  color: #f2ebff;
+  border-color: #9a7ed5;
+}

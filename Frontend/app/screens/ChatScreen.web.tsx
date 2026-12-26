@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ArrowUp from "lucide-react/icons/arrow-up";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import Mail from "lucide-react/icons/mail";
 import RotateCcw from "lucide-react/icons/rotate-ccw";
 import Code2 from "lucide-react/icons/code-2";
+import { BuildInfo } from "../components/BuildInfo.web";
 import Orbit from "lucide-react/icons/orbit";
 import Layers from "lucide-react/icons/layers";
 import Gamepad2 from "lucide-react/icons/gamepad-2";
@@ -54,8 +55,12 @@ export default function ChatScreen() {
     setContact,
     busy,
     toggleAI,
+    mode,
+    runtime,
+    selectMode,
     ai,
   } = useChat();
+  const [info, showInfo] = useState(false);
   const log = useRef<HTMLElement>(null);
   useEffect(() => {
     log.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
@@ -92,17 +97,24 @@ export default function ChatScreen() {
           </h1>
         ) : (
           <section ref={log} aria-live="polite">
-            {messages.map(({ question, notes, answer, done }, i) => (
-              <article key={i}>
+            {messages.map(({ question, notes, answer, done, semantic }, i) => (
+              <article key={i} data-mode={done ? "done" : "loading"}>
                 <div className="question">{question}</div>
                 {notes.length ? (
                   <>
                     <div
                       className="evidence"
                       data-mode={
-                        answer ? "generated" : done ? "source" : "loading"
+                        semantic
+                          ? "semantic"
+                          : answer
+                            ? "generated"
+                            : done
+                              ? "source"
+                              : "loading"
                       }
                     >
+                      {semantic === "related" && <small>Closest match</small>}
                       {shortAnswer(question, notes, answer) && (
                         <strong>{answer}</strong>
                       )}
@@ -122,7 +134,7 @@ export default function ChatScreen() {
                       ))}
                     </div>
                   </>
-                ) : answer ? (
+                ) : answer && done ? (
                   <p>{answer}</p>
                 ) : (
                   <i aria-label="Searching" />
@@ -183,13 +195,26 @@ export default function ChatScreen() {
       <footer>
         <button
           aria-pressed={ai}
-          title="Toggle local generation. Search always works."
+          title="Toggle local AI. Search always works."
           onClick={toggleAI}
         >
           <ShieldCheck size={15} />
           {ai ? "On-device AI" : "Local search"}
         </button>
+        <span aria-hidden="true">·</span>
+        <button onClick={() => showInfo(true)}>
+          <Code2 size={16} />
+          How I built it
+        </button>
       </footer>
+      {info && (
+        <BuildInfo
+          mode={mode}
+          runtime={runtime}
+          select={selectMode}
+          close={() => showInfo(false)}
+        />
+      )}
       {contact && <Contact close={() => setContact(false)} />}
     </div>
   );

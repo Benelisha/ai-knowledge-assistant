@@ -65,3 +65,22 @@ const comparison = compare(["Kotlin", "PostgreSQL"]);
 assert.match(comparison[0].text, /Kotlin/);
 assert.match(comparison[1].text, /PostgreSQL/);
 assert.deepEqual(compare(["Android", "Elixir"]), []);
+
+assert.deepEqual(supported("annual earnings", search("Nirvana")), []);
+const topics = JSON.parse(
+  (await import("node:fs")).readFileSync(
+    new URL("../app/config/topics.json", import.meta.url),
+    "utf8",
+  ),
+);
+const index = JSON.parse(
+  (await import("node:fs")).readFileSync(
+    new URL("../app/config/index.json", import.meta.url),
+    "utf8",
+  ),
+);
+assert.equal(
+  topics.length,
+  index.documents.length,
+  "Supply one topic per passage",
+);

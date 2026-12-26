@@ -31,6 +31,21 @@ try {
     "doron.elisha@gmail.com",
   );
   await page.keyboard.press("Escape");
+  await click("How I built it");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("Loads on demand").waitFor();
+  await shot("build");
+  await click("Close");
+  const box = page.getByRole("textbox");
+  await box.fill("Does he coach other engineers?");
+  await box.press("Enter");
+  await page.locator('[data-mode="semantic"]').waitFor({ timeout: 90000 });
+  await page.getByText(/mentored junior/).waitFor();
+  await click("How I built it");
+  await dialog.getByText("Ready").waitFor();
+  await dialog.getByRole("button", { name: /FLAN-T5 Small/ }).click();
+  await click("Close");
+  await click("Reset chat");
   await click("1M downloads");
   await page.locator("article a").waitFor();
   assert.match(
@@ -66,7 +81,7 @@ try {
   await click("Close");
   await click("Reset chat");
   await shot("desktop");
-  await page.route("**/retrieve.js", (route) => route.abort());
+  await page.route("**/inference/model.js", (route) => route.abort());
   await page.reload();
   await click("AI projects");
   await page.locator('[data-mode="source"]').waitFor();

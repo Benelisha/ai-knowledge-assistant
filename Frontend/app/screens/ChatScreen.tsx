@@ -108,6 +108,14 @@ export default function ChatScreen() {
             />
             <Button label="Send" action={() => ask(value)} />
           </View>
+          <Button
+            label="How I built it"
+            action={() =>
+              Linking.openURL(
+                profile.repo + "/blob/main/docs/interview-guide.md",
+              )
+            }
+          />
         </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaProvider>

@@ -1,10 +1,13 @@
 import type { Note } from "../types/chat";
-// Native Expo uses the bundled retrieval index without Python or browser workers.
 export const supportsInference = false;
+export function release() {}
+export async function semantic(_question: string): Promise<number[] | null> {
+  return null;
+}
 export async function refine(
   _question: string,
   _previous: string,
   _notes: Note[],
-) {
-  return "";
+): Promise<string | null> {
+  return null;
 }

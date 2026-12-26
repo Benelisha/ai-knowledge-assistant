@@ -13,7 +13,8 @@ export const supportsInference =
 // evidence already rendered by Expo. Model weights are cached by Transformers.js.
 function service(path: string, options?: WorkerOptions) {
   let worker: Worker | undefined;
-  return (payload: unknown, timeout: number) =>
+  let cancel: (() => void) | undefined;
+  const run = (payload: unknown, timeout: number) =>
     new Promise<unknown>((resolve) => {
       worker ??= new Worker(new URL(path, document.baseURI), options);
       const abort = () => {
@@ -22,17 +23,35 @@ function service(path: string, options?: WorkerOptions) {
         worker = undefined;
         resolve(null);
       };
+      cancel = abort;
       const timer = setTimeout(abort, timeout);
       worker.onmessage = (e) => {
         clearTimeout(timer);
+        cancel = undefined;
         resolve(e.data);
       };
       worker.onerror = abort;
       worker.postMessage(payload);
     });
+  return Object.assign(run, {
+    stop: () => {
+      cancel?.();
+      cancel = undefined;
+      worker?.terminate();
+      worker = undefined;
+    },
+  });
 }
 const retrieve = service("./retrieve.js");
 const generate = service("./inference/model.js", { type: "module" });
+export function release() {
+  retrieve.stop();
+  generate.stop();
+}
+export async function semantic(question: string): Promise<number[] | null> {
+  const result = await generate({ mode: "mini", question }, 60000);
+  return Array.isArray(result) && result.every(Number.isFinite) ? result : null;
+}
 export async function refine(
   question: string,
   previous: string,
@@ -45,9 +64,9 @@ export async function refine(
     evidence.length !== notes.length ||
     !notes.every((n, i) => n.text === evidence[i].text)
   )
-    return "";
+    return null;
   const response = await generate({ question, notes: evidence }, 90000);
-  if (typeof response !== "string") return "";
+  if (typeof response !== "string") return null;
   const span = response.trim().replace(/[.?!]+$/, "");
   if (span.length < 4 || /^(doron|true|false|none)$/i.test(span)) return "";
   return notes.some((n) => n.text.toLowerCase().includes(span.toLowerCase()))

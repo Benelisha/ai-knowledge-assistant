@@ -1,15 +1,31 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { normalize, resolveQuery, supported } from "../services/query";
 import { followUps } from "../config/profile";
 import { search, focusEvidence, compare } from "../services/search";
-import { supportsInference, refine } from "../services/inference";
-import type { Turn } from "../types/chat";
+import {
+  supportsInference,
+  refine,
+  semantic,
+  release,
+} from "../services/inference";
+import { eligible, matchTopic } from "../services/semantic";
+import type { Turn, Mode, Runtime } from "../types/chat";
 
 export function useChat() {
   const [messages, update] = useState<Turn[]>([]);
   const [value, set] = useState("");
   const [contact, setContact] = useState(false);
-  const [ai, setAI] = useState(supportsInference);
+  const [mode, setMode] = useState<Mode>(supportsInference ? "mini" : "search");
+  const [runtime, setRuntime] = useState<Runtime>("Idle");
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+      release();
+    },
+    [],
+  );
+  const ai = mode !== "search";
   const sequence = useRef(0);
   const queue = useRef(Promise.resolve());
   function reset() {
@@ -38,8 +54,13 @@ export function useChat() {
       /^(?:yes|go on|more|tell me more|please elaborate|more details)[.!? ]*$/i.test(
         question,
       );
+    // Resolve a brief follow-up against the last sourced turn. When no
+    // suggested question exists, continue with the last source instead.
     const { query, previous } = resolveQuery(
-      (more && last && followUps[last.id]?.toLowerCase()) || normalized,
+      (more &&
+        last &&
+        (followUps[last.id]?.toLowerCase() || last.title.toLowerCase())) ||
+        normalized,
       last,
     );
     const greeting = /^(?:hi|hello|hey)[.! ]*$/i.test(question);
@@ -65,7 +86,12 @@ export function useChat() {
       question,
       id,
       notes: visible,
-      done: comparing || !notes.length || !ai,
+      done:
+        comparing ||
+        greeting ||
+        thanks ||
+        !ai ||
+        (mode === "flan" ? !notes.length : !eligible(query)),
       answer: notes.length
         ? undefined
         : greeting
@@ -83,27 +109,53 @@ export function useChat() {
       turn,
     ]);
     if (turn.done) return;
-    // A new question can render immediately while the model downloads.
+    // Search paints first. A late worker result can update only its own turn.
+    const workerGeneration = generation.current;
     queue.current = queue.current.then(async () => {
       if (sequence.current !== id) return;
-      const span = await refine(query, previous, notes).catch(() => "");
-      const answer = visible.some((n) =>
-        n.text.toLowerCase().includes(span.toLowerCase()),
-      )
-        ? span
-        : "";
-      if (sequence.current === id)
-        update((history) =>
-          history.map((m) => (m.id === id ? { ...m, done: true, answer } : m)),
-        );
+      setRuntime((r) => (r === "Ready" ? r : "Loading"));
+      const result =
+        mode === "mini"
+          ? await semantic(more ? query : question).catch(() => null)
+          : await refine(query, previous, notes).catch(() => null);
+      if (generation.current !== workerGeneration) return;
+      setRuntime(result === null ? "Unavailable" : "Ready");
+      if (sequence.current !== id) return;
+      const patch: Partial<Turn> = { done: true };
+      if (Array.isArray(result)) {
+        const hit = matchTopic(query, result, visible, last);
+        if (hit) {
+          patch.semantic = visible.length ? "ranked" : "related";
+          patch.answer = undefined;
+          patch.notes = visible.length
+            ? [...visible].sort(
+                (a, b) => Number(b.id === hit.id) - Number(a.id === hit.id),
+              )
+            : [hit];
+        }
+      } else if (
+        typeof result === "string" &&
+        visible.some((n) => n.text.toLowerCase().includes(result.toLowerCase()))
+      ) {
+        patch.answer = result;
+      }
+      update((history) =>
+        history.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+      );
     });
   }
+  function selectMode(next: Mode) {
+    if (next === mode) return;
+    generation.current++;
+    sequence.current++;
+    release();
+    queue.current = Promise.resolve();
+    update((history) => history.map((m) => ({ ...m, done: true })));
+    setRuntime("Idle");
+    setMode(next);
+  }
   function toggleAI() {
-    if (ai) {
-      sequence.current++;
-      update((history) => history.map((m) => ({ ...m, done: true })));
-    }
-    setAI(!ai);
+    selectMode(ai ? "search" : "mini");
   }
   return {
     messages,
@@ -115,6 +167,9 @@ export function useChat() {
     setContact,
     ai,
     toggleAI,
+    mode,
+    runtime,
+    selectMode,
     busy: messages.at(-1)?.done === false,
   };
 }
