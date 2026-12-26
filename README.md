@@ -12,6 +12,8 @@ An interactive engineering portfolio that answers questions on the visitor’s d
 
 [Read the engineering walkthrough](docs/interview-guide.md) · [Review the 30-question browser test](docs/recruiter-test.md)
 
+[Second interview with typos and unexpected follow-ups](docs/recruiter-challenge.md) · See the two remaining failures and the full transcript.
+
 ## Try a technical interview
 
 Choose **AI projects** and follow the suggested questions about duplicate model calls, rate limits and moderation. Each answer describes a concrete implementation decision. The commercial source stays private.
