@@ -22,24 +22,32 @@ try {
       });
   };
   await page.getByText("AI projects").waitFor();
-  assert.equal(await page.getByText(/Senior Full-Stack Engineer|16 years of experience/i).count(), 0);
+  assert.equal(
+    await page
+      .getByText(/Senior Full-Stack Engineer|16 years of experience/i)
+      .count(),
+    0,
+  );
   await shot("home");
   for (const trigger of ["Hire me", "How I built this portfolio"]) {
     await click(trigger);
     const panel = page.getByTestId("panel");
     await panel.click({ position: { x: 24, y: 24 } });
     assert.equal(await panel.isVisible(), true);
-    assert.equal(await panel.getByRole("button", { name: "Close" }).innerText(), "×");
+    assert.equal(
+      await panel.getByRole("button", { name: "Close" }).innerText(),
+      "×",
+    );
     assert.equal(await panel.getByText("Close", { exact: true }).count(), 0);
     await page.mouse.click(6, 100);
     await panel.waitFor({ state: "hidden" });
   }
   const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: /React Native animations/ }).click();
+  await page.getByRole("link", { name: /SVG drawing/ }).click();
   const article = await popup;
   assert.equal(
     article.url(),
-    "https://reactnative.dev/docs/animations",
+    "https://steamcoded.org/lessons/RotatingEllipsesInstructions.pdf",
   );
   await article.close();
   await click("Hire me");
@@ -71,9 +79,18 @@ try {
   await ask("Does he coach other engineers?");
   await page.getByText(/mentored junior/).waitFor({ timeout: 70000 });
   await click("Reset chat");
+  // The earlier CV request must not reappear after reset and model loading.
+  assert.equal(await page.getByTestId("turn").count(), 0);
   await click("1M downloads");
   await page.getByText(/1 million downloads/).waitFor();
   await shot("answer");
+  await ask("Tell me more");
+  await page
+    .getByTestId("turn")
+    .last()
+    .getByText(/protected game markers/i)
+    .first()
+    .waitFor();
   await ask("How can I hire you?");
   await click("Close");
   await page.setViewportSize({ width: 1080, height: 800 });

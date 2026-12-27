@@ -22,37 +22,34 @@ const vocabulary = new Set([
   "linkedin",
   "whatsapp",
 ]);
-const byLength = new Map<number, string[]>();
-for (const word of vocabulary) {
-  if (word.length < 5 || index.stop.includes(word)) continue;
-  const bucket = byLength.get(word.length) ?? [];
-  bucket.push(word);
-  byLength.set(word.length, bucket);
-}
+// For a small vocabulary a simple scan is enough. Skip short words and filler.
+const candidates = [...vocabulary].filter(
+  (word) => word.length >= 5 && !index.stop.includes(word),
+);
 
-function oneEdit(a: string, b: string): boolean {
-  if (a.length > b.length) return oneEdit(b, a);
+function oneEdit(shorter: string, longer: string): boolean {
+  if (shorter.length > longer.length) return oneEdit(longer, shorter);
+  if (longer.length - shorter.length > 1) return false;
+
+  // Find the first mismatch, then check whether the remaining letters agree.
   let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
-  return (
-    a.slice(i + 1) === b.slice(i + 1) ||
-    (a[i] === b[i + 1] &&
-      a[i + 1] === b[i] &&
-      a.slice(i + 2) === b.slice(i + 2))
-  );
+  while (i < shorter.length && shorter[i] === longer[i]) i++;
+  if (shorter.length !== longer.length) {
+    return shorter.slice(i) === longer.slice(i + 1); // missing letter
+  }
+  if (shorter.slice(i + 1) === longer.slice(i + 1)) return true; // replacement
+  const swapped = shorter[i] === longer[i + 1] && shorter[i + 1] === longer[i];
+  return swapped && shorter.slice(i + 2) === longer.slice(i + 2);
 }
 
 export function correct(word: string): string {
   if (word.length < 5 || vocabulary.has(word) || !/^[a-z]+$/.test(word))
     return word;
   let match: string | undefined;
-  for (let n = word.length - 1; n <= word.length + 1; n++) {
-    for (const candidate of byLength.get(n) ?? []) {
-      if (word[0] !== candidate[0] || !oneEdit(word, candidate)) continue;
-      if (match) return word;
-      match = candidate;
-    }
+  for (const candidate of candidates) {
+    if (word[0] !== candidate[0] || !oneEdit(word, candidate)) continue;
+    if (match) return word; // Two plausible corrections. Keep the original.
+    match = candidate;
   }
   return match ?? word;
 }
@@ -142,9 +139,13 @@ export function supported(query: string, notes: Note[]) {
 // a past job's start date with availability for a new role.
 export function asksAvailability(text: string) {
   if (/\b(did|was|started|joined|founded)\b/.test(text)) return false;
-  return (
-    /\b(availability|notice period|earliest start|start date|available (?:to|for|next|now|immediately)|(?:can|could|would|will|soon) (?:he|you|doron) (?:be )?(?:available|start|join|begin)|start (?:working|immediately|next|tomorrow|a new)|join (?:our|my|the) team)\b/.test(
-      text,
-    ) || /\b(?:is|are) (?:he|doron|you) available\b/.test(text)
-  );
+  const requests = [
+    /\b(availability|notice period|earliest start|start date)\b/,
+    /\bavailable (to|for|next|now|immediately)\b/,
+    /\b(can|could|would|will|soon) (he|you|doron) (be )?(available|start|join|begin)\b/,
+    /\bstart (working|immediately|next|tomorrow|a new)\b/,
+    /\bjoin (our|my|the) team\b/,
+    /\b(is|are) (he|doron|you) available\b/,
+  ];
+  return requests.some((request) => request.test(text));
 }

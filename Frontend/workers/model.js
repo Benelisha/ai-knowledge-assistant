@@ -13,21 +13,31 @@ async function encode(texts) {
   return rows;
 }
 
-onmessage = async ({ data: { question } }) => {
-  try {
-    const options = { dtype: "q8", device: "wasm" };
+// The encoder normalizes both vectors. Multiply matching positions and add them.
+function similarity(topic, question) {
+  let score = 0;
+  for (let i = 0; i < topic.length; i++) {
+    score += topic[i] * question[i];
+  }
+  return score;
+}
 
-    model ??= await pipeline(
-      "feature-extraction",
-      "Xenova/paraphrase-MiniLM-L3-v2",
-      options,
-    );
-    vectors ??= await encode(topics);
-    const [query] = await encode([question]);
-    // Normalized vectors make cosine similarity a dot product.
-    postMessage(
-      vectors.map((row) => row.reduce((sum, x, i) => sum + x * query[i], 0)),
-    );
+onmessage = async (event) => {
+  try {
+    if (!model) {
+      model = await pipeline(
+        "feature-extraction",
+        "Xenova/paraphrase-MiniLM-L3-v2",
+        { dtype: "q8", device: "wasm" },
+      );
+    }
+    if (!vectors) vectors = await encode(topics);
+
+    // Only the question changes. Keep scores in the same order as topics.json.
+    const [question] = await encode([event.data.question]);
+    const scores = [];
+    for (const topic of vectors) scores.push(similarity(topic, question));
+    postMessage(scores);
   } catch (error) {
     console.error(error);
     postMessage(null);

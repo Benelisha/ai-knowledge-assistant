@@ -10,6 +10,8 @@ That difference is the reason for using a small sentence encoder. The model help
 
 [retrieval.py](../Backend/app/retrieval.py) builds an index when Python imports the module. It lowercases words, counts the title twice to give it extra weight, then counts the hints and passage. A Counter acts like a dictionary from word to count. notes_per_word counts how many different notes contain each word. average_length is the average note length including hints and the repeated title.
 
+[rules.py](../Backend/app/rules.py) holds the handwritten vocabulary. For example, the alias `installs` becomes `downloads` before scoring. Run `python export_index.py` from Backend after changing a rule.
+
 The weights function calculates each term's contribution to **BM25**, a ranking algorithm. A word found in one note is usually a stronger clue than one found in twenty. Repeating a word helps a little less each time. Length normalization limits the advantage of long passages. These numbers depend only on the collection, so Python calculates them ahead of time.
 
 [export_index.py](../Backend/export_index.py) writes the weights, passages and search rules to [index.json](../Frontend/app/config/index.json). Expo bundles that file. Each visitor gets a small searchable copy of the portfolio. Everything in it is public. A source URL gives the reader somewhere to check a claim. The app does not crawl that page.
@@ -18,7 +20,7 @@ The weights function calculates each term's contribution to **BM25**, a ranking 
 
 ## 2. What happens when someone presses Enter?
 
-[Expo's entry point](../Frontend/index.tsx) starts React. One [ChatScreen](../Frontend/app/screens/ChatScreen.tsx) uses the same [components](../Frontend/app/components) on iOS, Android and the web. It calls [useChat](../Frontend/app/hooks/useChat.ts). Start reading at ask(input).
+[Expo's entry point](../Frontend/index.tsx) starts React. One [ChatScreen](../Frontend/app/screens/ChatScreen.tsx) uses the same [components](../Frontend/app/components) on iOS, Android and the web. It calls [useChat](../Frontend/app/hooks/useChat.ts). Start with `ask(input)`. Follow `firstAnswer` in [answer.ts](../Frontend/app/services/answer.ts) for the immediate response. If MiniLM runs, `checkModel` waits for scores and `finishAnswer` decides whether to change the displayed sources.
 
 1. Trim the question to 220 characters and clear the input. Keep the visitor's wording for the transcript.
 2. [normalize](../Frontend/app/services/query.ts) removes filler and tries conservative spelling corrections. An unknown alphabetic word of at least five letters needs exactly one plausible vocabulary match with the same initial letter, one edit away. Swapped neighboring characters count as an edit.
@@ -84,7 +86,7 @@ Static hosting describes the files the server returns. The JavaScript inside tho
 
 React state holds what changes on screen. Refs hold values that must survive rendering without causing another render. A promise queue serializes worker calls. If a second question arrives while the first model is loading, the first request may finish but its sequence number is stale. It cannot edit the new turn. Unmounting the screen releases the worker. A timeout or load failure leaves search usable.
 
-The [orb](../Frontend/app/components/Orb.tsx) repeats one SVG ellipse 24 times, turning each copy by 7.5 degrees. A gradient colors the rings. One [React Native animation](https://reactnative.dev/docs/animations) spins the whole drawing, speeds up while busy and respects reduced motion.
+The [orb](../Frontend/app/components/Orb.tsx) repeats one SVG ellipse 24 times, turning each copy by 7.5 degrees. A gradient colors the rings. The [drawing lesson](https://steamcoded.org/lessons/RotatingEllipsesInstructions.pdf) explains how to rotate each copy around a shared center. One animation spins the whole drawing, speeds up while busy and respects reduced motion.
 
 GitHub Pages serves the static Expo build. Model files can require network downloads. The browser runs inference locally. The visitor's questions do not travel to a hosted inference API or the developer's laptop. Browser caching helps repeat visits, but offline startup is not guaranteed.
 

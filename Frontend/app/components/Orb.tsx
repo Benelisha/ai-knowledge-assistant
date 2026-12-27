@@ -18,10 +18,13 @@ import Svg, {
 
 // Draw one oval, then rotate copies around the center like a spirograph.
 // https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorials/SVG_from_scratch/Basic_shapes
-const rings = Array.from({ length: 24 }, (_, i) => i * 7.5);
+// An ellipse repeats after half a turn, so space 24 copies across 180 degrees.
+const rings: number[] = [];
+for (let angle = 0; angle < 180; angle += 7.5) rings.push(angle);
 
-// Rotate the whole drawing together. The tutorial explains timing and interpolation.
-const article = "https://reactnative.dev/docs/animations";
+// The lesson draws the design by rotating copies of one ellipse around its center.
+const article =
+  "https://steamcoded.org/lessons/RotatingEllipsesInstructions.pdf";
 
 export function Orb({ busy, compact }: { busy: boolean; compact: boolean }) {
   const size = compact ? 86 : 280;
@@ -58,7 +61,7 @@ export function Orb({ busy, compact }: { busy: boolean; compact: boolean }) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel="Read the React Native animations guide"
+      accessibilityLabel="Read the SVG drawing guide"
       onPress={() => Linking.openURL(article)}
       style={{ alignSelf: "center", width: size, height: size }}
     >

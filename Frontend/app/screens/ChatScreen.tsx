@@ -22,7 +22,7 @@ export default function ChatScreen() {
   const {
     messages,
     value,
-    set,
+    setValue,
     ask,
     reset,
     contact,
@@ -103,7 +103,7 @@ export default function ChatScreen() {
             <TextInput
               style={[s.body, s.input]}
               value={value}
-              onChangeText={set}
+              onChangeText={setValue}
               placeholder="Ask about my CV or work…"
               accessibilityLabel="Ask about my CV or work"
               placeholderTextColor="#b5afc6"

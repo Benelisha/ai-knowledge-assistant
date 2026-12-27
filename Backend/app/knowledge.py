@@ -89,7 +89,7 @@ NOTES = [
         "GitHub",
         CODE + "/blob/main/Frontend/app/components/Orb.tsx",
         "orb rings header animation visual effect graphics svg rotating ellipses",
-        "Doron drew 24 overlapping ellipses with React Native SVG. Each oval sits at a different angle. The gradient rings spin together. Tap the orb to explore the animation guide.",
+        "Doron drew 24 overlapping ellipses with React Native SVG. Each oval sits at a different angle. The gradient rings spin together. Tap the orb to explore the drawing guide.",
     ),
     (
         "GitHub",
