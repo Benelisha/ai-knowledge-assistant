@@ -1,5 +1,10 @@
 import { useState, useRef, useEffect } from "react";
-import { normalize, resolveQuery, supported } from "../services/query";
+import {
+  asksAvailability,
+  normalize,
+  resolveQuery,
+  supported,
+} from "../services/query";
 import { followUps } from "../config/profile";
 import { search, focusEvidence, compare } from "../services/search";
 import { supportsInference, semantic, release } from "../services/inference";
@@ -59,6 +64,7 @@ export function useChat() {
         normalized,
       last,
     );
+    const availability = asksAvailability(normalized);
     const greeting = /^(?:hi|hello|hey)[.! ]*$/i.test(question);
     const thanks = /^(?:thanks|thank you|thank you very much)[.! ]*$/i.test(
       question,
@@ -71,7 +77,7 @@ export function useChat() {
     // Answer comparisons from two independent sources. Never pass one side's
     // evidence off as the answer to both halves of a question.
     const notes =
-      greeting || thanks
+      availability || greeting || thanks
         ? []
         : comparing
           ? compare(parts)
@@ -82,23 +88,27 @@ export function useChat() {
       question,
       id,
       notes: visible,
+      offerContact: availability,
       done:
+        availability ||
         comparing ||
         greeting ||
         thanks ||
         !supportsInference ||
         !eligible(query),
-      answer: notes.length
-        ? undefined
-        : greeting
-          ? "Hi! Want to explore Doron’s AI projects or his engineering background?"
-          : thanks
-            ? "You’re welcome. You can use Contact to reach Doron directly."
-            : /salary|compensation|availability|available|start date/i.test(
-                  question,
-                )
-              ? "I don’t have that information. Doron can confirm it directly."
-              : "I couldn’t find that in Doron’s notes.",
+      answer: availability
+        ? "Doron can confirm his start date directly. Send him the role and your preferred date."
+        : notes.length
+          ? undefined
+          : greeting
+            ? "Hi! Ask about Doron’s CV, AI projects or engineering experience."
+            : thanks
+              ? "You’re welcome. Tap “Hire me” to reach Doron directly."
+              : /salary|compensation|availability|available|start date/i.test(
+                    question,
+                  )
+                ? "I don’t have that information. Doron can confirm it directly."
+                : "I couldn’t find that in Doron’s notes.",
     };
     update((history) => [
       ...history.slice(-9).map((m) => ({ ...m, done: true })),

@@ -34,5 +34,5 @@ To replay with a local preview running, use `node tests/interview.mjs http://127
 | 26 | What happens if the model fails to load? | A WebAssembly worker runs quantized MiniLM L3 locally in the browser. Search still works if the model cannot load. GitHub ↗ |
 | 27 | Have you used Jetpack Compose? | Doron builds native Android interfaces with Kotlin and Jetpack Compose. His mobile toolkit also includes Java, React Native, Expo and Unity with C#. Profile ↗ |
 | 28 | What salary are you looking for? | I don’t have that information. Doron can confirm it directly. |
-| 29 | Are you available to start next Monday? | I don’t have that information. Doron can confirm it directly. |
+| 29 | Are you available to start next Monday? | Doron can confirm his start date directly. Send him the role and your preferred date. Contact Doron |
 | 30 | How can I set up an interview? | CONTACT |

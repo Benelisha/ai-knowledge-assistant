@@ -27,6 +27,6 @@
  ["What happens if the model fails to load?", "search"],
  ["Have you used Jetpack Compose?", "Compose"],
  ["What salary are you looking for?", "couldn’t|don’t have"],
- ["Are you available to start next Monday?", "couldn’t|don’t have"],
+ ["Are you available to start next Monday?", "confirm his start date"],
  ["How can I set up an interview?", "CONTACT"]
 ]

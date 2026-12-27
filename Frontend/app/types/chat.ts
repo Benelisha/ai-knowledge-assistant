@@ -4,6 +4,7 @@ export type Turn = {
   question: string;
   notes: Note[];
   answer?: string;
+  offerContact?: boolean;
   semantic?: "related" | "ranked";
   done: boolean;
 };

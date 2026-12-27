@@ -137,3 +137,14 @@ export function supported(query: string, notes: Note[]) {
     return [];
   return notes;
 }
+
+// Start dates change. Route hiring questions to Doron without confusing
+// a past job's start date with availability for a new role.
+export function asksAvailability(text: string) {
+  if (/\b(did|was|started|joined|founded)\b/.test(text)) return false;
+  return (
+    /\b(availability|notice period|earliest start|start date|available (?:to|for|next|now|immediately)|(?:can|could|would|will|soon) (?:he|you|doron) (?:be )?(?:available|start|join|begin)|start (?:working|immediately|next|tomorrow|a new)|join (?:our|my|the) team)\b/.test(
+      text,
+    ) || /\b(?:is|are) (?:he|doron|you) available\b/.test(text)
+  );
+}

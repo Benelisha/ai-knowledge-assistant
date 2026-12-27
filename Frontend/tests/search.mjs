@@ -41,7 +41,7 @@ const queryBundle = await build({
   bundle: true,
   format: "esm",
 });
-const { normalize, resolveQuery, supported } = await import(
+const { asksAvailability, normalize, resolveQuery, supported } = await import(
   "data:text/javascript;base64," +
     Buffer.from(queryBundle.outputFiles[0].contents).toString("base64")
 );
@@ -90,3 +90,16 @@ for (const term of ["embedding", "embeddings"]) {
     [],
   );
 }
+
+for (const q of [
+  "When can he start working?",
+  "What's his notice period?",
+  "Can Doron join our team?",
+  "Is he available?",
+])
+  assert.ok(asksAvailability(normalize(q)), q);
+for (const q of [
+  "When did he start at Sensepass?",
+  "How did he start working in games?",
+])
+  assert.ok(!asksAvailability(normalize(q)), q);

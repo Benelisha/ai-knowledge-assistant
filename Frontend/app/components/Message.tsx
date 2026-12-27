@@ -2,7 +2,13 @@ import { View, Text, Linking } from "react-native";
 import { Button } from "./Button";
 import { styles as s } from "../theme/styles";
 import type { Turn } from "../types/chat";
-export function Message({ turn }: { turn: Turn }) {
+export function Message({
+  turn,
+  contact,
+}: {
+  turn: Turn;
+  contact: () => void;
+}) {
   return (
     <View style={s.turn} testID="turn">
       <Text style={s.question}>{turn.question}</Text>
@@ -14,6 +20,11 @@ export function Message({ turn }: { turn: Turn }) {
           <Text style={s.body}>
             {turn.done ? turn.answer : "Checking related notes…"}
           </Text>
+        )}
+        {turn.offerContact && (
+          <View style={s.row}>
+            <Button label="Contact Doron" variant="hire" action={contact} />
+          </View>
         )}
         {turn.notes.map((n) => (
           <View key={n.id}>

@@ -2,7 +2,7 @@
 
 [Try the live portfolio](https://benelisha.github.io/ai-knowledge-assistant/) · [Code tour](docs/code-tour.md) · [Browser evaluation](docs/model-comparison.md)
 
-Ask **“Does he coach other engineers?”** The demo can find a Bank Hapoalim passage about mentoring junior Android developers even though the wording differs. Tap the source to investigate or use Contact to talk to Doron.
+Ask **“Does he coach other engineers?”** The demo can find a Bank Hapoalim passage about mentoring junior Android developers even though the wording differs. Tap the source to investigate or use Hire me to talk to Doron.
 
 <img src="docs/images/home.png" width="285" alt="Expo home screen with a rotating Fibonacci sphere"> <img src="docs/images/answer.png" width="285" alt="Nirvana answer with a Google Play source">
 

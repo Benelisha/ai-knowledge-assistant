@@ -12,7 +12,7 @@ const cases = [
     /sequence number/,
   ],
   ["Did he lead mobile game releases?", /CI\/CD/],
-  ["Can he join our team tomorrow?", /couldn’t|don’t have/],
+  ["Can he join our team tomorrow?", /confirm his start date/],
   ["Where did he study for his degree?", /couldn’t|don’t have/],
   ["How much did his games earn?", /couldn’t|don’t have/],
   ["Does he support weekend shifts?", /couldn’t|don’t have/],

@@ -31,7 +31,7 @@ try {
     "https://adambaskerville.github.io/posts/SphereSampling/",
   );
   await article.close();
-  await click("Contact");
+  await click("Hire me");
   await shot("contact");
   await click("Copy email");
   assert.equal(
@@ -39,7 +39,7 @@ try {
     "doron.elisha@gmail.com",
   );
   await click("Close");
-  await click("How I built it");
+  await click("How I built this portfolio");
   await page.getByText(/Loads on demand/).waitFor();
   await shot("build");
   await click("Close");
@@ -48,6 +48,15 @@ try {
     await input.fill(q);
     await input.press("Enter");
   }
+  await ask("when can he start working?");
+  await page.getByText(/confirm his start date/).waitFor();
+  await shot("availability");
+  await click("Contact Doron");
+  await click("Close");
+  await click("Reset chat");
+  await click("My CV");
+  await page.getByText(/senior full-stack engineer with 16 years/i).waitFor();
+  await click("Reset chat");
   await ask("Does he coach other engineers?");
   await page.getByText(/mentored junior/).waitFor({ timeout: 70000 });
   await click("Reset chat");

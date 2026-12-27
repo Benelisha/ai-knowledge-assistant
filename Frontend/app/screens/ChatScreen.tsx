@@ -54,7 +54,11 @@ export default function ChatScreen() {
                 variant="plain"
                 action={() => Linking.openURL(profile.repo)}
               />
-              <Button label="Contact" action={() => setContact(true)} />
+              <Button
+                label="Hire me"
+                variant="hire"
+                action={() => setContact(true)}
+              />
             </View>
           </View>
           <ScrollView
@@ -70,6 +74,10 @@ export default function ChatScreen() {
               {!chatting && (
                 <>
                   <Text style={s.title}>Ask Doron</Text>
+                  <Text style={s.role}>Senior Full-Stack Engineer</Text>
+                  <Text style={s.meta}>
+                    16 years of experience · Recife, Brazil
+                  </Text>
                   <View style={[s.row, s.center]}>
                     {prompts.map(([label, q]) => (
                       <Button key={q} label={label} action={() => ask(q)} />
@@ -78,7 +86,7 @@ export default function ChatScreen() {
                 </>
               )}
               {messages.map((m) => (
-                <Message key={m.id} turn={m} />
+                <Message key={m.id} turn={m} contact={() => setContact(true)} />
               ))}
               {next && (
                 <View style={s.row}>
@@ -100,8 +108,8 @@ export default function ChatScreen() {
               style={[s.body, s.input]}
               value={value}
               onChangeText={set}
-              placeholder="Ask about my work…"
-              accessibilityLabel="Ask about my work"
+              placeholder="Ask about my CV or work…"
+              accessibilityLabel="Ask about my CV or work"
               placeholderTextColor="#b5afc6"
               maxLength={220}
               returnKeyType="send"
@@ -115,7 +123,7 @@ export default function ChatScreen() {
             />
           </View>
           <Button
-            label="How I built it"
+            label="How I built this portfolio"
             variant="plain"
             action={() => showInfo(true)}
           />
