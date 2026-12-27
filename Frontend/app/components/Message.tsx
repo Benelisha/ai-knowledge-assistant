@@ -2,6 +2,20 @@ import { View, Text, Linking } from "react-native";
 import { Button } from "./Button";
 import { styles as s } from "../theme/styles";
 import type { Turn } from "../types/chat";
+import { cv } from "../config/index.json";
+
+function downloadCV() {
+  if (typeof document === "undefined") {
+    return Linking.openURL(
+      "https://benelisha.github.io/ai-knowledge-assistant/" + cv.file,
+    );
+  }
+  const link = document.createElement("a");
+  link.href = "./" + cv.file;
+  link.download = cv.file;
+  link.click();
+}
+
 export function Message({
   turn,
   contact,
@@ -20,6 +34,15 @@ export function Message({
           <Text style={s.body}>
             {turn.done ? turn.answer : "Checking related notes…"}
           </Text>
+        )}
+        {turn.offerCV && (
+          <View style={s.row}>
+            <Button
+              label="Download CV (PDF)"
+              variant="hire"
+              action={downloadCV}
+            />
+          </View>
         )}
         {turn.offerContact && (
           <View style={s.row}>

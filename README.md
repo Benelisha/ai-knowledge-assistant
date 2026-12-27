@@ -2,7 +2,7 @@
 
 [Try the live portfolio](https://benelisha.github.io/ai-knowledge-assistant/) · [Code tour](docs/code-tour.md) · [Browser evaluation](docs/model-comparison.md)
 
-Ask Doron is a live, searchable portfolio. Pick **My CV**, **AI projects** or **1M downloads**, or type a question. Each match shows a passage from Doron’s notes and a link to its source.
+Ask Doron is a live, searchable portfolio. Pick **My CV**, **AI projects** or **1M downloads**, or type a question. Choose **My CV** to download [Doron’s CV (PDF)](https://benelisha.github.io/ai-knowledge-assistant/Doron_Ben-Elisha_AI_Senior_FullStack.pdf). Each search match shows a passage from Doron’s notes and a link to its source.
 
 Try **“Which game reached a million downloads?”** The answer links to Nirvana on Google Play. For a semantic search example, ask **“Does he coach other engineers?”** MiniLM can connect that wording to a note about mentoring junior developers.
 

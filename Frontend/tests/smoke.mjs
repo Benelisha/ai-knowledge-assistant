@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -75,6 +76,25 @@ try {
   await click("Reset chat");
   await click("My CV");
   await page.getByText(/senior full-stack engineer with 16 years/i).waitFor();
+  await page.getByRole("button", { name: "Download CV (PDF)" }).waitFor();
+  for (const question of [
+    "Can you give me the cv for download?",
+    "Send me your résumé",
+  ]) {
+    await ask(question);
+    const reply = page.getByTestId("turn").last();
+    const button = reply.getByRole("button", { name: "Download CV (PDF)" });
+    const download = page.waitForEvent("download");
+    await button.click();
+    const file = await download;
+    const name = "Doron_Ben-Elisha_AI_Senior_FullStack.pdf";
+    assert.equal(file.suggestedFilename(), name);
+    assert.deepEqual(
+      await readFile(await file.path()),
+      await readFile("public/" + name),
+    );
+    assert.doesNotMatch(await reply.innerText(), /Nirvana/);
+  }
   await click("Reset chat");
   await ask("Does he coach other engineers?");
   await page.getByText(/mentored junior/).waitFor({ timeout: 70000 });

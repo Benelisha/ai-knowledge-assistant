@@ -4,6 +4,24 @@ import { asksAvailability, resolveQuery, supported } from "./query";
 import { compare, focusEvidence, search } from "./search";
 import { eligible, matchTopic } from "./semantic";
 
+import { cv } from "../config/index.json";
+
+// A request for a document takes priority over game download statistics.
+export function wantsCV(question: string) {
+  const text = question.toLowerCase().replaceAll("é", "e");
+  const mentionsCV = /\b(cv|c\.v|resume|curriculum vitae)\b/.test(text);
+  if (!mentionsCV) return false;
+  if (
+    /\b(download|downloadable|email|provide|request|want|need|find|pdf|file|copy|link|send|share|get|give|view|see|open|show|attach|access)\b/.test(
+      text,
+    )
+  )
+    return true;
+  return /^(?:tell me about )?(?:(?:my|your|his|doron['’]s|the) )?(?:cv|c\.v|resume|curriculum vitae)(?: please)?[.!?]*$/.test(
+    text,
+  );
+}
+
 export function wantsContact(text: string) {
   const requests = [
     /\b(contact|email|e-mail|phone|linkedin|whatsapp|interview|get in touch)\b/,
@@ -31,6 +49,11 @@ export function firstAnswer(
   last?: Note,
 ) {
   const turn: Turn = { id, question, notes: [], done: true };
+  if (wantsCV(question)) {
+    turn.answer = cv.summary;
+    turn.offerCV = true;
+    return { turn };
+  }
   if (asksAvailability(text)) {
     turn.offerContact = true;
     turn.answer =

@@ -1,5 +1,11 @@
 """Public portfolio facts only. Search hints help rank the passages."""
 
+# A file request should always point to the actual CV, even without MiniLM.
+CV = {
+    "file": "Doron_Ben-Elisha_AI_Senior_FullStack.pdf",
+    "summary": "Doron Ben-Elisha is a senior full-stack engineer with 16 years of experience. His work spans AI products, games, enterprise payments and mobile banking.",
+}
+
 PROFILE = "https://www.linkedin.com/in/doronbenelisha/"
 GAME = "https://play.google.com/store/apps/details?id=goldtusks.doron.nirvana"
 BOOK = "https://storio.web.app/"
@@ -65,7 +71,7 @@ NOTES = [
         "Profile",
         PROFILE,
         "who background qualifications fit experience years career introduction hire summary about",
-        "Doron Ben-Elisha is a senior full-stack engineer with 16 years of experience. His work spans AI products, games, enterprise payments and mobile banking.",
+        CV["summary"],
     ),
     (
         "Profile",

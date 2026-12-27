@@ -4,6 +4,7 @@ import {
   finishAnswer,
   lastSource,
   wantsContact,
+  wantsCV,
 } from "../services/answer";
 import { normalize } from "../services/query";
 import { supportsInference, semantic, release } from "../services/inference";
@@ -36,7 +37,7 @@ export function useChat() {
     if (!question) return;
     setValue("");
     const text = normalize(question);
-    if (wantsContact(text)) {
+    if (!wantsCV(question) && wantsContact(text)) {
       setContact(true);
       return;
     }

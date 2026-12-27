@@ -4,7 +4,7 @@ from collections import Counter
 from math import log
 import re
 
-from .knowledge import NOTES
+from .knowledge import CV, NOTES
 from .rules import ALIASES, BLOCKED, FOLLOW, PHRASES, STOP
 
 
@@ -61,6 +61,7 @@ for note_id, (title, url, tags, text) in enumerate(NOTES):
     })
 
 CONFIG = dict(
+    cv=CV,
     documents=DOCUMENTS,
     phrases=PHRASES,
     aliases=ALIASES,

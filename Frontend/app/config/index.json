@@ -129,6 +129,10 @@
     "weather",
     "wife"
   ],
+  "cv": {
+    "file": "Doron_Ben-Elisha_AI_Senior_FullStack.pdf",
+    "summary": "Doron Ben-Elisha is a senior full-stack engineer with 16 years of experience. His work spans AI products, games, enterprise payments and mobile banking."
+  },
   "documents": [
     {
       "id": 0,
