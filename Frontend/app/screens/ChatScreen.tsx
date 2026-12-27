@@ -74,10 +74,6 @@ export default function ChatScreen() {
               {!chatting && (
                 <>
                   <Text style={s.title}>Ask Doron</Text>
-                  <Text style={s.role}>Senior Full-Stack Engineer</Text>
-                  <Text style={s.meta}>
-                    16 years of experience · Recife, Brazil
-                  </Text>
                   <View style={[s.row, s.center]}>
                     {prompts.map(([label, q]) => (
                       <Button key={q} label={label} action={() => ask(q)} />

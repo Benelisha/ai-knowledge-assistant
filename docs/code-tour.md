@@ -8,7 +8,7 @@ That difference is the reason for using a small sentence encoder. The model help
 
 [knowledge.py](../Backend/app/knowledge.py) holds 34 public notes. Each tuple contains a display title, a link, search hints and the passage that a recruiter can read. Several notes can share a title. The position in the list determines the ID, starting at zero.
 
-[retrieval.py](../Backend/app/retrieval.py) builds an index when Python imports the module. It lowercases words, counts the title twice to give it extra weight, then counts the hints and passage. A Counter acts like a dictionary from word to count. DF counts how many different notes contain each word. AVG is the average note length including hints and the repeated title.
+[retrieval.py](../Backend/app/retrieval.py) builds an index when Python imports the module. It lowercases words, counts the title twice to give it extra weight, then counts the hints and passage. A Counter acts like a dictionary from word to count. notes_per_word counts how many different notes contain each word. average_length is the average note length including hints and the repeated title.
 
 The weights function calculates each term's contribution to **BM25**, a ranking algorithm. A word found in one note is usually a stronger clue than one found in twenty. Repeating a word helps a little less each time. Length normalization limits the advantage of long passages. These numbers depend only on the collection, so Python calculates them ahead of time.
 
@@ -45,13 +45,13 @@ To reproduce the calculation from the repository root after [setup](../README.md
 ```sh
 cd Backend
 python - <<'PY'
-from app.retrieval import DF, DOCUMENTS, STOP, search, tokens
+from app.retrieval import notes_per_word, DOCUMENTS, STOP, search, tokens
 
 question = "Which game reached a million downloads?"
 terms = [word for word in tokens(question) if word not in STOP]
 note = DOCUMENTS[0]
 for word in terms:
-    print(word, DF[word], note["weights"].get(word, 0))
+    print(word, notes_per_word[word], note["weights"].get(word, 0))
 print(search(question))
 print(search("Does he coach other engineers?"))
 PY
@@ -84,7 +84,7 @@ Static hosting describes the files the server returns. The JavaScript inside tho
 
 React state holds what changes on screen. Refs hold values that must survive rendering without causing another render. A promise queue serializes worker calls. If a second question arrives while the first model is loading, the first request may finish but its sequence number is stale. It cannot edit the new turn. Unmounting the screen releases the worker. A timeout or load failure leaves search usable.
 
-The [orb](../Frontend/app/components/Orb.tsx) is a link to [Adam Baskerville’s article on Fibonacci lattices](https://adambaskerville.github.io/posts/SphereSampling/). Divide the sphere into equal-area latitude bands and turn by the golden angle, π(3 − √5), between points. Using each band's midpoint avoids piling points on the poles. Rotate the coordinates, deform the radius with sine waves, then draw their projection in React Native SVG. The full header uses 4,800 points grouped into 14 paths by color and depth. The compact header samples every fourth point. Motion responds to loading and respects reduced motion.
+The [orb](../Frontend/app/components/Orb.tsx) repeats one SVG ellipse 24 times, turning each copy by 7.5 degrees. A gradient colors the rings. One [React Native animation](https://reactnative.dev/docs/animations) spins the whole drawing, speeds up while busy and respects reduced motion.
 
 GitHub Pages serves the static Expo build. Model files can require network downloads. The browser runs inference locally. The visitor's questions do not travel to a hosted inference API or the developer's laptop. Browser caching helps repeat visits, but offline startup is not guaranteed.
 

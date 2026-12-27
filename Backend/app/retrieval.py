@@ -11,12 +11,24 @@ def tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-INDEX = [
-    Counter(tokens(f"{title} {title} {tags} {passage}"))
-    for title, _, tags, passage in NOTES
-]
-DF = Counter(word for doc in INDEX for word in doc)
-AVG = sum(map(Counter.total, INDEX)) / len(INDEX)
+# BM25 walkthrough with examples of word frequency and document length
+# https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables
+# Count each occurrence inside a note, but count the note only once per word.
+word_counts = []
+notes_per_word = Counter()
+total_length = 0
+
+for title, url, tags, passage in NOTES:
+    # Mention the title twice so a project name carries more weight.
+    words = tokens(f"{title} {title} {tags} {passage}")
+    counts = Counter(words)
+    word_counts.append(counts)
+    notes_per_word.update(counts.keys())
+    total_length += len(words)
+
+average_length = total_length / len(NOTES)
+
+# Handwritten rules shared with the browser through index.json.
 STOP = set(
     tokens(
         "a an the what how when is was are does did has have been do i tell show me he his him you your doron ben elisha "
@@ -132,16 +144,23 @@ ALIASES = dict(
 )
 
 
-# BM25 is additive. Precomputing weights gives Expo the same ranking data
-# in a few KB, without requiring a Python runtime on every device.
-def weights(doc):
-    norm = 1.2 * (0.25 + 0.75 * doc.total() / AVG)
-    return {
-        term: round(
-            log((len(INDEX) + 1) / (DF[term] + 0.5)) * freq * 2.2 / (freq + norm), 5
-        )
-        for term, freq in doc.items()
-    }
+def weights(counts):
+    """How many points should each matching word earn in this note?"""
+    # Standard BM25 settings. Repetition helps less each time a word appears.
+    repetition_limit = 1.2
+    length_adjustment = 0.75
+    relative_length = counts.total() / average_length
+    length_factor = (1 - length_adjustment) + length_adjustment * relative_length
+
+    points = {}
+    for word, occurrences in counts.items():
+        # Rare words help us distinguish one note from the others.
+        rarity = log((len(NOTES) + 1) / (notes_per_word[word] + 0.5))
+        numerator = occurrences * (repetition_limit + 1)
+        denominator = occurrences + repetition_limit * length_factor
+        repetition_score = numerator / denominator
+        points[word] = round(rarity * repetition_score, 5)
+    return points
 
 
 BLOCKED = {
@@ -213,10 +232,17 @@ PHRASES = [
     ("back end", "backend"),
     ("where is nirvana", "nirvana downloads"),
 ]
-DOCUMENTS = [
-    dict(id=i, title=title, url=url, text=text, weights=weights(INDEX[i]))
-    for i, (title, url, _, text) in enumerate(NOTES)
-]
+# The exporter saves these notes, their points and the search rules together.
+DOCUMENTS = []
+for note_id, (title, url, tags, text) in enumerate(NOTES):
+    DOCUMENTS.append({
+        "id": note_id,
+        "title": title,
+        "url": url,
+        "text": text,
+        "weights": weights(word_counts[note_id]),
+    })
+
 CONFIG = dict(
     documents=DOCUMENTS,
     phrases=PHRASES,
@@ -227,40 +253,66 @@ CONFIG = dict(
 )
 
 
-def search(question, previous=""):
+# FastAPI uses the steps below. Expo runs the same steps in search.ts.
+def question_words(question, previous):
     normalized = " ".join(tokens(question))
     for pattern, replacement in PHRASES:
         normalized = re.sub(r"\b" + pattern + r"\b", replacement, normalized)
+
     raw = set(tokens(normalized))
-    terms = {ALIASES.get(t, t) for t in raw - STOP}
-    if "ai" in terms:
+    terms = set()
+    for word in raw:
+        if word not in STOP:
+            terms.add(ALIASES.get(word, word))
+
+    # "AI experience" asks about projects. "Coding experience" asks about years.
+    if terms - {"experience", "coding"}:
         terms.discard("experience")
     if terms == {"ai"}:
         terms.add("project")
-    if len(terms) > 1 and "experience" in terms and terms - {"experience", "coding"}:
-        terms.discard("experience")
     if "experience" in terms:
         terms.discard("coding")
+
     if not terms and previous and "more" in raw:
         terms = set(tokens(previous))
     if not terms and "this" in raw:
-        terms = {"assistant"}
-    if not terms and raw & {"doron", "you", "he"}:
-        terms = {"background"}
-    if not terms or terms & BLOCKED or len(terms.intersection(DF)) < len(terms) * 0.45:
+        terms.add("assistant")
+    if not terms and raw.intersection({"doron", "you", "he"}):
+        terms.add("background")
+    return terms, bool(raw.intersection(FOLLOW))
+
+
+def search(question, previous=""):
+    terms, follows_up = question_words(question, previous)
+    if not terms or terms.intersection(BLOCKED):
         return []
 
-    def score(doc):
-        total = sum(doc["weights"].get(t, 0) for t in terms)
-        # Pronouns should keep the active project, but never introduce a match.
-        if total and doc["title"] == previous and raw & FOLLOW:
-            total += 7
-        return total
+    # Avoid answering an unrelated question based on one familiar word.
+    known_words = terms.intersection(notes_per_word)
+    if len(known_words) / len(terms) < 0.45:
+        return []
 
-    ranked = sorted(DOCUMENTS, key=score, reverse=True)
-    threshold = max(0.5, score(ranked[0]) * 0.75)
-    return [
-        {k: v for k, v in d.items() if k != "weights"}
-        for d in ranked[:2]
-        if score(d) >= threshold
-    ]
+    matches = []
+    for note in DOCUMENTS:
+        score = 0
+        for word in terms:
+            score += note["weights"].get(word, 0)
+        if score == 0:
+            continue
+        if follows_up and note["title"] == previous:
+            score += 7
+        matches.append((score, note))
+
+    if not matches:
+        return []
+    matches.sort(key=lambda match: match[0], reverse=True)
+    best_score = matches[0][0]
+    minimum = max(0.5, best_score * 0.75)
+
+    answers = []
+    for score, note in matches[:2]:
+        if score >= minimum:
+            answer = note.copy()
+            del answer["weights"]
+            answers.append(answer)
+    return answers

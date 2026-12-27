@@ -207,7 +207,7 @@
       "url": "https://storio.web.app/",
       "weights": {
         "ai": 1.24156,
-        "and": 0.71092,
+        "and": 0.77738,
         "app": 1.95297,
         "book": 2.99893,
         "built": 2.45947,
@@ -238,7 +238,7 @@
         "storio": 3.06648,
         "the": 0.50929,
         "to": 1.14628,
-        "with": 1.24156
+        "with": 1.14628
       }
     },
     {
@@ -248,11 +248,11 @@
       "url": "https://storio.web.app/",
       "weights": {
         "ai": 1.36059,
-        "and": 0.55811,
+        "and": 0.61029,
         "backend": 2.1402,
         "can": 1.60723,
         "database": 2.40241,
-        "each": 2.75347,
+        "each": 2.40241,
         "failed": 3.28644,
         "failures": 3.28644,
         "firebase": 2.40241,
@@ -284,10 +284,10 @@
       "weights": {
         "2019": 2.51259,
         "2021": 2.99893,
-        "and": 0.50929,
+        "and": 0.5569,
         "android": 1.95297,
         "apis": 2.51259,
-        "at": 1.95297,
+        "at": 1.76192,
         "aws": 2.99893,
         "backend": 1.95297,
         "built": 1.76192,
@@ -329,9 +329,9 @@
         "a": 0.67469,
         "across": 2.56877,
         "agile": 3.06599,
-        "and": 0.52068,
+        "and": 0.56935,
         "android": 2.76842,
-        "at": 1.99664,
+        "at": 1.80131,
         "bank": 4.08849,
         "banking": 3.5617,
         "coordinated": 3.06599,
@@ -365,7 +365,7 @@
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
         "ai": 1.28368,
-        "and": 0.52656,
+        "and": 0.57579,
         "auth": 3.10065,
         "authentication": 4.28432,
         "authorized": 3.10065,
@@ -394,7 +394,7 @@
         "stories": 2.59781,
         "the": 0.72758,
         "tools": 2.59781,
-        "with": 1.28368
+        "with": 1.18516
       }
     },
     {
@@ -403,7 +403,7 @@
       "title": "Goldtusks",
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
-        "and": 0.78259,
+        "and": 0.85576,
         "app": 2.24795,
         "cd": 2.8921,
         "ci": 2.8921,
@@ -435,7 +435,7 @@
       "title": "Profile",
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
-        "and": 0.82872,
+        "and": 0.90619,
         "apis": 2.56877,
         "apps": 2.56877,
         "backend": 1.99664,
@@ -473,9 +473,9 @@
       "weights": {
         "16": 3.06599,
         "a": 0.67469,
-        "about": 2.56877,
+        "about": 3.06599,
         "ai": 1.26932,
-        "and": 0.52068,
+        "and": 0.56935,
         "background": 3.06599,
         "banking": 2.56877,
         "ben": 3.06599,
@@ -503,7 +503,7 @@
         "stack": 2.24126,
         "summary": 3.06599,
         "who": 3.06599,
-        "with": 1.26932,
+        "with": 1.17191,
         "work": 2.56877,
         "years": 4.25112
       }
@@ -535,7 +535,7 @@
       "title": "Profile",
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
-        "and": 0.88692,
+        "and": 0.96984,
         "basic": 4.1903,
         "doron": 0.58777,
         "english": 4.1903,
@@ -598,41 +598,43 @@
     },
     {
       "id": 13,
-      "text": "Doron used a Fibonacci sphere to space particles around a globe. React Native SVG draws the rotating points and rippling waves. Tap the orb to read about the math.",
+      "text": "Doron drew 24 overlapping ellipses with React Native SVG. Each oval sits at a different angle. The gradient rings spin together. Tap the orb to explore the animation guide.",
       "title": "GitHub",
       "url": "https://github.com/Benelisha/ai-knowledge-assistant/blob/main/Frontend/app/components/Orb.tsx",
       "weights": {
-        "a": 0.91422,
-        "about": 2.48541,
-        "and": 0.50378,
-        "animation": 2.9665,
-        "around": 2.9665,
+        "24": 2.9665,
+        "a": 0.65279,
+        "angle": 2.9665,
+        "animation": 4.15452,
+        "at": 1.74286,
+        "different": 2.9665,
         "doron": 0.41611,
-        "draws": 2.9665,
+        "drew": 2.9665,
+        "each": 2.16853,
         "effect": 2.9665,
-        "fibonacci": 4.15452,
+        "ellipses": 4.15452,
+        "explore": 2.9665,
         "github": 1.35801,
-        "globe": 2.9665,
+        "gradient": 2.9665,
         "graphics": 2.9665,
+        "guide": 2.9665,
         "header": 2.9665,
-        "math": 2.9665,
         "native": 1.58553,
         "orb": 4.15452,
-        "particles": 4.15452,
-        "points": 2.9665,
+        "oval": 2.9665,
+        "overlapping": 2.48541,
         "react": 1.45076,
-        "read": 2.9665,
-        "rippling": 2.9665,
+        "rings": 4.15452,
         "rotating": 2.9665,
-        "space": 2.9665,
-        "sphere": 4.15452,
+        "sits": 2.9665,
+        "spin": 2.9665,
         "svg": 4.15452,
         "tap": 2.9665,
         "the": 0.81423,
-        "to": 1.58797,
-        "used": 2.9665,
+        "to": 1.13388,
+        "together": 2.9665,
         "visual": 2.9665,
-        "waves": 2.9665
+        "with": 1.13388
       }
     },
     {
@@ -644,7 +646,7 @@
         "a": 1.14856,
         "accuracy": 2.51259,
         "ai": 1.24156,
-        "and": 0.50929,
+        "and": 0.5569,
         "ask": 1.95297,
         "can": 1.46662,
         "chooses": 2.99893,
@@ -672,7 +674,7 @@
         "text": 2.51259,
         "the": 0.71092,
         "verify": 2.99893,
-        "with": 1.24156,
+        "with": 1.14628,
         "writes": 2.99893
       }
     },
@@ -757,7 +759,7 @@
         "that": 2.47838,
         "the": 0.71639,
         "tokens": 3.03209,
-        "with": 1.25529
+        "with": 1.15895
       }
     },
     {
@@ -806,7 +808,7 @@
       "url": "https://storio.web.app/",
       "weights": {
         "429": 2.99893,
-        "and": 0.50929,
+        "and": 0.5569,
         "backoff": 2.99893,
         "callers": 2.99893,
         "can": 1.46662,
@@ -836,7 +838,7 @@
         "transient": 4.18623,
         "what": 2.99893,
         "when": 2.51259,
-        "with": 1.24156
+        "with": 1.14628
       }
     },
     {
@@ -848,7 +850,7 @@
         "a": 0.71463,
         "abstraction": 3.24752,
         "adapter": 4.4225,
-        "and": 0.75104,
+        "and": 0.82126,
         "between": 3.24752,
         "compatibility": 3.24752,
         "formats": 3.24752,
@@ -913,7 +915,7 @@
       "url": "https://github.com/Benelisha/ai-knowledge-assistant/blob/main/Frontend/tests/questions.json",
       "weights": {
         "accuracy": 3.32945,
-        "and": 0.78672,
+        "and": 0.86027,
         "answer": 2.7857,
         "behavior": 2.7857,
         "benchmarks": 2.7857,
@@ -1008,7 +1010,7 @@
         "concurrency": 3.06599,
         "conditions": 3.06599,
         "doron": 0.43006,
-        "each": 2.56877,
+        "each": 2.24126,
         "evidence": 2.56877,
         "flight": 3.06599,
         "gets": 3.06599,
@@ -1020,7 +1022,7 @@
         "model": 1.49942,
         "newer": 3.06599,
         "number": 3.06599,
-        "overlapping": 3.06599,
+        "overlapping": 2.56877,
         "overwrite": 3.06599,
         "parallel": 3.06599,
         "question": 2.56877,
@@ -1085,7 +1087,7 @@
         "across": 2.62752,
         "ai": 1.29835,
         "an": 2.29252,
-        "and": 0.53258,
+        "and": 0.58238,
         "answering": 3.13611,
         "applied": 3.13611,
         "checks": 2.0423,
@@ -1113,7 +1115,7 @@
         "system": 3.13611,
         "that": 1.84251,
         "two": 3.13611,
-        "with": 1.29835,
+        "with": 1.19871,
         "work": 2.62752
       }
     },
@@ -1125,9 +1127,9 @@
       "weights": {
         "2022": 2.99893,
         "a": 1.06125,
-        "and": 0.819,
+        "and": 0.89557,
         "as": 3.50733,
-        "at": 1.95297,
+        "at": 1.76192,
         "built": 1.76192,
         "current": 2.99893,
         "developer": 2.51259,
@@ -1166,10 +1168,10 @@
       "weights": {
         "2014": 3.3263,
         "2016": 2.78686,
-        "and": 0.56488,
+        "and": 0.61769,
         "android": 2.16616,
         "app": 2.16616,
-        "at": 2.16616,
+        "at": 1.95425,
         "bank": 2.78686,
         "before": 2.16616,
         "connected": 2.78686,
@@ -1199,7 +1201,7 @@
       "url": "https://github.com/Benelisha/ai-knowledge-assistant/blob/main/Frontend/app/screens/ChatScreen.tsx",
       "weights": {
         "a": 0.7232,
-        "and": 0.75715,
+        "and": 0.82793,
         "client": 3.28644,
         "device": 2.40241,
         "displays": 2.75347,
@@ -1260,7 +1262,7 @@
         "static": 4.28432,
         "the": 0.83366,
         "uvicorn": 3.10065,
-        "with": 1.28368
+        "with": 1.18516
       }
     },
     {
@@ -1346,7 +1348,7 @@
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
         "also": 3.3263,
-        "and": 0.76335,
+        "and": 0.83472,
         "android": 2.92723,
         "builds": 2.43155,
         "c": 3.3263,
@@ -1365,7 +1367,7 @@
         "react": 1.62672,
         "toolkit": 3.3263,
         "unity": 2.43155,
-        "with": 1.86093
+        "with": 1.71811
       }
     },
     {
@@ -1375,7 +1377,7 @@
       "url": "https://www.linkedin.com/in/doronbenelisha/",
       "weights": {
         "actions": 4.4225,
-        "and": 0.75104,
+        "and": 0.82126,
         "automation": 3.24752,
         "cd": 2.72086,
         "ci": 2.72086,

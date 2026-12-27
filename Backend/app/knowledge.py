@@ -88,8 +88,8 @@ NOTES = [
     (
         "GitHub",
         CODE + "/blob/main/Frontend/app/components/Orb.tsx",
-        "orb particles header animation visual effect graphics svg fibonacci sphere",
-        "Doron used a Fibonacci sphere to space particles around a globe. React Native SVG draws the rotating points and rippling waves. Tap the orb to read about the math.",
+        "orb rings header animation visual effect graphics svg rotating ellipses",
+        "Doron drew 24 overlapping ellipses with React Native SVG. Each oval sits at a different angle. The gradient rings spin together. Tap the orb to explore the animation guide.",
     ),
     (
         "GitHub",

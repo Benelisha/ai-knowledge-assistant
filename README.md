@@ -2,9 +2,11 @@
 
 [Try the live portfolio](https://benelisha.github.io/ai-knowledge-assistant/) · [Code tour](docs/code-tour.md) · [Browser evaluation](docs/model-comparison.md)
 
-Ask **“Does he coach other engineers?”** The demo can find a Bank Hapoalim passage about mentoring junior Android developers even though the wording differs. Tap the source to investigate or use Hire me to talk to Doron.
+Ask Doron is a live, searchable portfolio. Pick **My CV**, **AI projects** or **1M downloads**, or type a question. Each match shows a passage from Doron’s notes and a link to its source.
 
-<img src="docs/images/home.png" width="285" alt="Expo home screen with a rotating Fibonacci sphere"> <img src="docs/images/answer.png" width="285" alt="Nirvana answer with a Google Play source">
+Try **“Which game reached a million downloads?”** The answer links to Nirvana on Google Play. For a semantic search example, ask **“Does he coach other engineers?”** MiniLM can connect that wording to a note about mentoring junior developers.
+
+<img src="docs/images/home.png" width="260" alt="Ask Doron home screen with gradient rings and three suggested questions"> <img src="docs/images/answer.png" width="260" alt="Nirvana download count with a Google Play source and follow-up question"> <img src="docs/images/build.png" width="260" alt="How I built it panel explaining local search and MiniLM">
 
 ## What runs where?
 

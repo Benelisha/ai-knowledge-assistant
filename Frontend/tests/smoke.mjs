@@ -22,13 +22,24 @@ try {
       });
   };
   await page.getByText("AI projects").waitFor();
+  assert.equal(await page.getByText(/Senior Full-Stack Engineer|16 years of experience/i).count(), 0);
   await shot("home");
+  for (const trigger of ["Hire me", "How I built this portfolio"]) {
+    await click(trigger);
+    const panel = page.getByTestId("panel");
+    await panel.click({ position: { x: 24, y: 24 } });
+    assert.equal(await panel.isVisible(), true);
+    assert.equal(await panel.getByRole("button", { name: "Close" }).innerText(), "×");
+    assert.equal(await panel.getByText("Close", { exact: true }).count(), 0);
+    await page.mouse.click(6, 100);
+    await panel.waitFor({ state: "hidden" });
+  }
   const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: /Fibonacci/ }).click();
+  await page.getByRole("link", { name: /React Native animations/ }).click();
   const article = await popup;
   assert.equal(
     article.url(),
-    "https://adambaskerville.github.io/posts/SphereSampling/",
+    "https://reactnative.dev/docs/animations",
   );
   await article.close();
   await click("Hire me");
@@ -75,7 +86,7 @@ try {
   await click("How do you reduce AI costs?");
   await page.getByText(/cached result/).waitFor();
   await ask("How was the header made?");
-  await page.getByText(/Fibonacci sphere/).waitFor();
+  await page.getByText(/24 overlapping ellipses/).waitFor();
   console.log(
     "PASS header, contact, clipboard, MiniLM, citation, follow-up and fallback",
   );
