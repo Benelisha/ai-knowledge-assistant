@@ -2,34 +2,30 @@ import { useState, useRef, useEffect } from "react";
 import { normalize, resolveQuery, supported } from "../services/query";
 import { followUps } from "../config/profile";
 import { search, focusEvidence, compare } from "../services/search";
-import {
-  supportsInference,
-  refine,
-  semantic,
-  release,
-} from "../services/inference";
+import { supportsInference, semantic, release } from "../services/inference";
 import { eligible, matchTopic } from "../services/semantic";
-import type { Turn, Mode, Runtime } from "../types/chat";
+import type { Turn, Runtime } from "../types/chat";
 
 export function useChat() {
   const [messages, update] = useState<Turn[]>([]);
   const [value, set] = useState("");
   const [contact, setContact] = useState(false);
-  const [mode, setMode] = useState<Mode>(supportsInference ? "mini" : "search");
+
   const [runtime, setRuntime] = useState<Runtime>("Idle");
-  const generation = useRef(0);
+
   useEffect(
     () => () => {
-      generation.current++;
+      sequence.current++;
       release();
     },
     [],
   );
-  const ai = mode !== "search";
+
   const sequence = useRef(0);
   const queue = useRef(Promise.resolve());
   function reset() {
     sequence.current++;
+    setRuntime((r) => (r === "Loading" ? "Idle" : r));
     update([]);
     set("");
   }
@@ -47,7 +43,7 @@ export function useChat() {
       return;
     }
     // Keep the original wording in the transcript. Resolve short follow-ups
-    // once so the in-memory search and Python worker see the same query.
+    // once so the search can use context without rewriting the transcript.
     const last = [...messages].reverse().find((m) => m.notes.length)?.notes[0];
 
     const more =
@@ -90,8 +86,8 @@ export function useChat() {
         comparing ||
         greeting ||
         thanks ||
-        !ai ||
-        (mode === "flan" ? !notes.length : !eligible(query)),
+        !supportsInference ||
+        !eligible(query),
       answer: notes.length
         ? undefined
         : greeting
@@ -108,19 +104,18 @@ export function useChat() {
       ...history.slice(-9).map((m) => ({ ...m, done: true })),
       turn,
     ]);
-    if (turn.done) return;
+    if (turn.done) {
+      setRuntime((r) => (r === "Loading" ? "Idle" : r));
+      return;
+    }
     // Search paints first. A late worker result can update only its own turn.
-    const workerGeneration = generation.current;
+
     queue.current = queue.current.then(async () => {
       if (sequence.current !== id) return;
       setRuntime((r) => (r === "Ready" ? r : "Loading"));
-      const result =
-        mode === "mini"
-          ? await semantic(more ? query : question).catch(() => null)
-          : await refine(query, previous, notes).catch(() => null);
-      if (generation.current !== workerGeneration) return;
-      setRuntime(result === null ? "Unavailable" : "Ready");
+      const result = await semantic(more ? query : question).catch(() => null);
       if (sequence.current !== id) return;
+      setRuntime(result === null ? "Unavailable" : "Ready");
       const patch: Partial<Turn> = { done: true };
       if (Array.isArray(result)) {
         const hit = matchTopic(query, result, visible, last);
@@ -133,29 +128,11 @@ export function useChat() {
               )
             : [hit];
         }
-      } else if (
-        typeof result === "string" &&
-        visible.some((n) => n.text.toLowerCase().includes(result.toLowerCase()))
-      ) {
-        patch.answer = result;
       }
       update((history) =>
         history.map((m) => (m.id === id ? { ...m, ...patch } : m)),
       );
     });
-  }
-  function selectMode(next: Mode) {
-    if (next === mode) return;
-    generation.current++;
-    sequence.current++;
-    release();
-    queue.current = Promise.resolve();
-    update((history) => history.map((m) => ({ ...m, done: true })));
-    setRuntime("Idle");
-    setMode(next);
-  }
-  function toggleAI() {
-    selectMode(ai ? "search" : "mini");
   }
   return {
     messages,
@@ -165,11 +142,7 @@ export function useChat() {
     reset,
     contact,
     setContact,
-    ai,
-    toggleAI,
-    mode,
     runtime,
-    selectMode,
     busy: messages.at(-1)?.done === false,
   };
 }

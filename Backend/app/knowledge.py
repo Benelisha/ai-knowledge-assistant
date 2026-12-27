@@ -1,11 +1,11 @@
-"""Public portfolio facts only. Search hints are never passed to the generator."""
+"""Public portfolio facts only. Search hints help rank the passages."""
 
 PROFILE = "https://www.linkedin.com/in/doronbenelisha/"
 GAME = "https://play.google.com/store/apps/details?id=goldtusks.doron.nirvana"
 BOOK = "https://storio.web.app/"
 CODE = "https://github.com/Benelisha/ai-knowledge-assistant"
 
-# (citation, destination, search terms, passage). Only the passage goes to the model.
+# (citation, destination, search terms, passage). Only the passage is shown as evidence.
 NOTES = [
     (
         "Nirvana",
@@ -34,7 +34,7 @@ NOTES = [
     (
         "Sensepass",
         PROFILE,
-        "finance fintech payments payments sdk enterprise migration infrastructure",
+        "finance fintech payments payments sdk enterprise migration database engine infrastructure",
         "From 2019 to 2021 at Sensepass, Doron built Android payment SDKs for enterprise partners. He maintained NestJS APIs and migrated the backend from MongoDB to PostgreSQL on AWS.",
     ),
     (
@@ -82,25 +82,25 @@ NOTES = [
     (
         "GitHub",
         CODE,
-        "assistant chatbot default minilm model model rag rag project architecture browser privacy local fastapi fastapi source github",
-        "Ask Doron uses React and Expo for instant search. MiniLM matches paraphrases by default on supported browsers. Optional FLAN-T5 mode checks sources through FastAPI and suggests a short quote.",
+        "assistant chatbot default model model project architecture browser privacy local fastapi fastapi source github",
+        "Ask Doron uses one React Native screen through Expo. Python builds a search index before deployment. MiniLM matches questions to public notes in supported browsers. FastAPI is a separate local API.",
     ),
     (
         "GitHub",
-        CODE + "/blob/main/Frontend/app/components/Orb.web.tsx",
-        "orb particles header animation visual effect graphics canvas fibonacci sphere",
-        "Doron drew a rotating sphere on HTML Canvas with 16,500 particles on desktop and 8,500 on small screens. Waves deform the surface as the pointer moves.",
+        CODE + "/blob/main/Frontend/app/components/Orb.tsx",
+        "orb particles header animation visual effect graphics svg fibonacci sphere",
+        "Doron used a Fibonacci sphere to space particles around a globe. React Native SVG draws the rotating points and rippling waves. Tap the orb to read about the math.",
     ),
     (
         "GitHub",
-        CODE + "/blob/main/Frontend/app/services/inference.web.ts",
-        "grounding hallucinations accuracy prevent citations verify evidence safeguards",
-        "Ask Doron checks each generated answer against the retrieved passages. If the exact quote is missing, it shows the source text instead.",
+        CODE + "/blob/main/Frontend/app/services/semantic.ts",
+        "ai quote grounding hallucinations accuracy prevent citations verify evidence safeguards",
+        "Ask Doron displays the original source text with a link. MiniLM chooses a passage and never writes a new quote. A related passage can still miss the point.",
     ),
     (
         "GitHub",
         CODE + "/blob/main/Frontend/app/services/search.ts",
-        "offline lightweight slow devices network laptop internet data saver iphone",
+        "offline run lightweight slow devices network laptop internet data saver iphone",
         "Once the app loads, search works offline from a bundled index. Native apps use search alone. Web AI needs an initial download. Questions stay on the device.",
     ),
 ]
@@ -156,13 +156,13 @@ NOTES.extend(
             "GitHub",
             CODE + "/blob/main/Frontend/app/hooks/useChat.ts",
             "concurrency parallel simultaneous overlapping flight race conditions stale queue cancellation chat memory history",
-            "Ask Doron shows evidence before generation finishes. Each question gets a sequence number so a slow model response cannot overwrite a newer turn or reappear after a reset.",
+            "Ask Doron shows evidence while MiniLM loads. Each question gets a sequence number so a slow model response cannot overwrite a newer turn.",
         ),
         (
             "GitHub",
             CODE + "/blob/main/Frontend/workers/model.js",
-            "quantized quantization wasm onnx flan t5 inference transformers latency performance",
-            "A WebAssembly worker runs MiniLM L3 for semantic matching or FLAN-T5 Small for short quotes. The interface stays responsive during inference, and search still works if the model cannot load.",
+            "ai run execution runtime quantized quantization wasm onnx inference transformers latency performance",
+            "A WebAssembly worker runs quantized MiniLM L3 locally in the browser. Search still works if the model cannot load.",
         ),
     ]
 )
@@ -194,27 +194,27 @@ NOTES.extend(
         ),
         (
             "GitHub",
-            CODE + "/blob/main/Frontend/app/screens/ChatScreen.web.tsx",
+            CODE + "/blob/main/Frontend/app/screens/ChatScreen.tsx",
             "frontend ui react expo interface client",
             "The frontend uses React and Expo. It searches a small index on your device and displays linked passages immediately, even while the model loads.",
         ),
         (
             "GitHub",
             CODE + "/blob/main/Backend/app/main.py",
-            "backend backend server fastapi endpoint pyodide",
-            "The backend is a Python FastAPI app. In FLAN-T5 mode, Pyodide runs its /retrieve endpoint inside a browser worker. You can also run it separately with Uvicorn.",
+            "backend backend server fastapi endpoint hosting host static",
+            "GitHub Pages serves static files. Python builds the search index before deployment. The optional FastAPI backend exposes /retrieve locally with Uvicorn. The live site never calls it.",
         ),
         (
-            "Google · Hugging Face",
-            "https://huggingface.co/google/flan-t5-small",
-            "flant5 flant5 origin google hugging face creator trained",
-            "Google developed FLAN-T5, a version of T5 fine-tuned to follow instructions. It reads text and generates text. Here, the Small version gets your question and the passages found by search.",
+            "Sentence Transformers",
+            "https://huggingface.co/sentence-transformers/paraphrase-MiniLM-L3-v2",
+            "minilm minilm origin microsoft hugging face creator trained",
+            "MiniLM is a compact transformer from Microsoft Research. The Sentence Transformers paraphrase model maps sentences to vectors so similar questions can find the same passage.",
         ),
         (
             "Xenova · Hugging Face",
-            "https://huggingface.co/Xenova/flan-t5-small",
-            "xenova weights download conversion",
-            "Ask Doron downloads Xenova’s ONNX conversion of Google’s model from Hugging Face. Transformers.js runs the 8-bit weights on your device. The model host supplies files and never receives your question.",
+            "https://huggingface.co/Xenova/paraphrase-MiniLM-L3-v2",
+            "xenova weights download conversion host hosted",
+            "Ask Doron downloads Xenova’s 8-bit ONNX conversion of paraphrase-MiniLM-L3-v2 from Hugging Face. Transformers.js runs it on the device. Questions stay local.",
         ),
         (
             "Profile",

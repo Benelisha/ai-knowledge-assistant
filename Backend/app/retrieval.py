@@ -1,4 +1,4 @@
-"""Small, stateless retrieval service. Runs in CPython or a browser worker."""
+"""Small, stateless retrieval service. Shared by the index exporter and FastAPI."""
 
 from collections import Counter
 from math import log
@@ -190,7 +190,6 @@ PHRASES = [
     ("before (?:banking|(?:bank )?hapoalim)", "prebanking"),
     ("(?:paying|pay|charged|charge) twice|same request", "duplicate"),
     ("tim(?:e|es|ed) out", "timeout"),
-    ("flan t ?5(?: small)?", "flant5"),
     ("who (?:can|may|is allowed to) publish", "permissions authorized"),
     ("who (?:created|developed|made|trained)", "creator"),
     ("ai engineer(?:ing)?", "specialization"),

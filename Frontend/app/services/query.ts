@@ -1,7 +1,7 @@
 import index from "../config/index.json";
 import type { Note } from "../types/chat";
 
-// The same rewritten query goes to the TypeScript ranker and FastAPI worker.
+// Keep normalization independent of model availability.
 // Only infer spelling from the published vocabulary. Never rewrite short
 // acronyms, numbers, known terms or words with multiple plausible corrections.
 const vocabulary = new Set([
@@ -75,7 +75,9 @@ export function resolveQuery(text: string, last?: Note) {
   const tokens: string[] = query.match(/[a-z0-9]+/g) ?? [];
   const explicit = sources.some((s) => tokens.includes(s));
   // A named topic overrides a pronoun referring to the preceding turn.
-  const previous = explicit ? "" : (last?.title ?? "");
+  // GitHub labels many unrelated files. Boosting all of them hides topic changes.
+  const previous =
+    explicit || last?.title === "GitHub" ? "" : (last?.title ?? "");
   // Location by itself is useful for a biography. In a technical follow-up
   // the interrogative should not outweigh the subject of the question.
   if (
@@ -114,6 +116,8 @@ export function supported(query: string, notes: Note[]) {
     ) &&
     !/[$€£]|\b(usd|brl|dollars?|euros?)\b/.test(evidence)
   )
+    return [];
+  if (/\bembeddings?\b/.test(query) && !/\bembeddings?\b/.test(evidence))
     return [];
   const units =
     query.match(

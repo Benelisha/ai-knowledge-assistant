@@ -7,5 +7,4 @@ export type Turn = {
   semantic?: "related" | "ranked";
   done: boolean;
 };
-export type Mode = "search" | "mini" | "flan";
 export type Runtime = "Idle" | "Loading" | "Ready" | "Unavailable";

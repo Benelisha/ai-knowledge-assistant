@@ -23,6 +23,14 @@ try {
   };
   await page.getByText("AI projects").waitFor();
   await shot("home");
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: /Fibonacci/ }).click();
+  const article = await popup;
+  assert.equal(
+    article.url(),
+    "https://adambaskerville.github.io/posts/SphereSampling/",
+  );
+  await article.close();
   await click("Contact");
   await shot("contact");
   await click("Copy email");
@@ -30,70 +38,37 @@ try {
     await page.evaluate(() => navigator.clipboard.readText()),
     "doron.elisha@gmail.com",
   );
-  await page.keyboard.press("Escape");
+  await click("Close");
   await click("How I built it");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByText("Loads on demand").waitFor();
+  await page.getByText(/Loads on demand/).waitFor();
   await shot("build");
   await click("Close");
-  const box = page.getByRole("textbox");
-  await box.fill("Does he coach other engineers?");
-  await box.press("Enter");
-  await page.locator('[data-mode="semantic"]').waitFor({ timeout: 90000 });
-  await page.getByText(/mentored junior/).waitFor();
-  await click("How I built it");
-  await dialog.getByText("Ready").waitFor();
-  await dialog.getByRole("button", { name: /FLAN-T5 Small/ }).click();
-  await click("Close");
-  await click("Reset chat");
-  await click("1M downloads");
-  await page.locator("article a").waitFor();
-  assert.match(
-    await page.locator("article a").getAttribute("href"),
-    /play.google.com/,
-  );
-  console.log("Contact, clipboard and instant evidence passed");
-  await page
-    .locator('article .evidence:not([data-mode="loading"])')
-    .waitFor({ timeout: 130000 });
-  assert.equal(
-    await page.locator(".evidence").getAttribute("data-mode"),
-    "generated",
-  );
-  assert.equal(await page.locator("strong").innerText(), "Nirvana");
-  await shot("answer");
-  await page.setViewportSize({ width: 1080, height: 800 });
-  const input = page.getByRole("textbox");
-  async function ask(text) {
-    await input.fill(text);
+  async function ask(q) {
+    const input = page.getByRole("textbox");
+    await input.fill(q);
     await input.press("Enter");
   }
-  await ask("What is his tech stack?");
-  const last = page.locator("article").last();
-  await last.locator(".evidence:not([data-mode=loading])").waitFor();
-  assert.match(await last.innerText(), /Python.*React/);
-  assert.equal(await last.locator("strong").count(), 0);
-  await ask("What is the weather?");
-  await page.getByText(/couldn’t find/).waitFor();
-  await ask("How can I contact Doron?");
-  await click("Close");
+  await ask("Does he coach other engineers?");
+  await page.getByText(/mentored junior/).waitFor({ timeout: 70000 });
+  await click("Reset chat");
+  await click("1M downloads");
+  await page.getByText(/1 million downloads/).waitFor();
+  await shot("answer");
   await ask("How can I hire you?");
   await click("Close");
+  await page.setViewportSize({ width: 1080, height: 800 });
   await click("Reset chat");
   await shot("desktop");
   await page.route("**/inference/model.js", (route) => route.abort());
   await page.reload();
   await click("AI projects");
-  await page.locator('[data-mode="source"]').waitFor();
-  assert.match(await last.innerText(), /Nirvana.*Storio/s);
+  await page.getByTestId("evidence").waitFor();
   await click("How do you reduce AI costs?");
-  await last.getByText(/cached result/).waitFor();
-  await click("How do you deal with rate limits?");
-  await last.getByText(/increasing delays/).waitFor();
+  await page.getByText(/cached result/).waitFor();
   await ask("How was the header made?");
-  await last.getByText(/16,500 particles/).waitFor();
+  await page.getByText(/Fibonacci sphere/).waitFor();
   console.log(
-    "PASS: local generation, stack, abstention, reset and no-worker fallback",
+    "PASS header, contact, clipboard, MiniLM, citation, follow-up and fallback",
   );
 } finally {
   await browser.close();

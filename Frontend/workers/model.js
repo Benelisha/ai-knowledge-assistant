@@ -4,7 +4,7 @@ env.allowLocalModels = false;
 env.backends.onnx.wasm.wasmPaths = new URL("./", self.location.href).href;
 env.backends.onnx.wasm.numThreads = 1;
 
-// Each worker owns one model. Changing modes releases the previous worker.
+// Embed the topic list only once per worker.
 let model, vectors;
 async function encode(texts) {
   const tensor = await model(texts, { pooling: "mean", normalize: true });
@@ -13,39 +13,21 @@ async function encode(texts) {
   return rows;
 }
 
-onmessage = async ({ data: { mode, question, notes } }) => {
+onmessage = async ({ data: { question } }) => {
   try {
     const options = { dtype: "q8", device: "wasm" };
-    if (mode === "mini") {
-      model ??= await pipeline(
-        "feature-extraction",
-        "Xenova/paraphrase-MiniLM-L3-v2",
-        options,
-      );
-      vectors ??= await encode(topics);
-      const [query] = await encode([question]);
-      // Normalized vectors make cosine similarity a dot product.
-      postMessage(
-        vectors.map((row) => row.reduce((sum, x, i) => sum + x * query[i], 0)),
-      );
-      return;
-    }
+
     model ??= await pipeline(
-      "text2text-generation",
-      "Xenova/flan-t5-small",
+      "feature-extraction",
+      "Xenova/paraphrase-MiniLM-L3-v2",
       options,
     );
-    const prompt =
-      "Read the context and answer the question briefly. Context: " +
-      notes.map((n) => n.text).join(" ") +
-      " Question: " +
-      question +
-      " Answer:";
-    const [result] = await model(prompt, {
-      max_new_tokens: 44,
-      do_sample: false,
-    });
-    postMessage(result.generated_text);
+    vectors ??= await encode(topics);
+    const [query] = await encode([question]);
+    // Normalized vectors make cosine similarity a dot product.
+    postMessage(
+      vectors.map((row) => row.reduce((sum, x, i) => sum + x * query[i], 0)),
+    );
   } catch (error) {
     console.error(error);
     postMessage(null);

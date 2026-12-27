@@ -1,11 +1,5 @@
 import { build } from "esbuild";
-import { copyFile, mkdir } from "node:fs/promises";
-await mkdir("public/python", { recursive: true });
-for (const file of ["main", "knowledge", "retrieval"])
-  await copyFile(
-    "../Backend/app/" + file + ".py",
-    "public/python/" + file + ".py",
-  );
+import { copyFile } from "node:fs/promises";
 // Keep ONNX and its WASM binary outside Metro's critical path.
 await build({
   entryPoints: ["workers/model.js"],

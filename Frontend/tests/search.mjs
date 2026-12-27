@@ -84,3 +84,9 @@ assert.equal(
   index.documents.length,
   "Supply one topic per passage",
 );
+for (const term of ["embedding", "embeddings"]) {
+  assert.deepEqual(
+    supported(normalize(term + " model"), search("Nirvana")),
+    [],
+  );
+}

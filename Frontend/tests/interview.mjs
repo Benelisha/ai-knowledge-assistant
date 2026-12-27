@@ -10,7 +10,7 @@ try {
   );
   const input = page.getByRole("textbox");
   if (process.env.SEARCH_ONLY)
-    await page.getByRole("button", { name: "On-device AI" }).click();
+    await page.route("**/inference/model.js", (route) => route.abort());
   let passed = 0;
   for (const [i, [question, expected]] of cases.entries()) {
     await input.fill(question);
@@ -18,21 +18,17 @@ try {
     await input.press("Enter");
     await page
       .getByText(question, { exact: true })
-      .or(page.getByRole("dialog"))
+      .or(page.getByTestId("panel"))
       .first()
       .waitFor({ timeout: 8000 });
     const elapsed = Date.now() - start;
-    const contact = await page.getByRole("dialog").isVisible();
+    const contact = await page.getByTestId("panel").isVisible();
     let answer = "CONTACT";
-    if (contact) await page.keyboard.press("Escape");
+    if (contact) await page.getByRole("button", { name: "Close" }).click();
     else {
-      const turn = page.locator("article").last();
-      await turn
-        .and(page.locator("[data-mode=loading]"))
-        .waitFor({ state: "hidden", timeout: 135000 });
-      answer = (await turn.locator(".evidence, :scope > p").first().innerText())
-        .replace(/\s+/g, " ")
-        .trim();
+      const turn = page.getByTestId("turn").last().getByTestId("evidence");
+      await turn.waitFor({ timeout: 70000 });
+      answer = (await turn.innerText()).replace(/\s+/g, " ").trim();
     }
     const ok = new RegExp(expected, "i").test(answer);
     passed += Number(ok);

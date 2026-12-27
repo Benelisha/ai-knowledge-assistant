@@ -1,4 +1,4 @@
-"""HTTP entry point, also mounted in Pyodide via ASGI."""
+"""Optional HTTP interface to the same ranking logic used for the Expo index."""
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field

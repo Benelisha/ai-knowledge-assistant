@@ -20,7 +20,7 @@
  ["Walk me through the architecture of Ask Doron.", "FastAPI"],
  ["What runs on the frontend?", "Expo"],
  ["And on the backend?", "FastAPI"],
- ["What is FLAN-T5 and who made it?", "Google"],
+ ["What is MiniLM and who made it?", "Microsoft"],
  ["Do my questions leave my device?", "stay"],
  ["Why did you choose BM25?", "weights"],
  ["How do you measure retrieval quality?", "ranked source"],

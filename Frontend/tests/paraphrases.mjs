@@ -23,19 +23,19 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:8188/");
   const input = page.getByRole("textbox");
   for (const mode of ["MiniLM", "Search"]) {
-    if (mode === "Search")
-      await page.getByRole("button", { name: "On-device AI" }).click();
+    if (mode === "Search") {
+      await page.route("**/inference/model.js", (route) => route.abort());
+      await page.reload();
+    }
     let passed = 0;
     for (const [question, pattern] of cases) {
       await input.fill(question);
       const start = Date.now();
       await input.press("Enter");
-      const turn = page.locator("article[data-mode=done]");
+      const turn = page.getByTestId("evidence");
       await turn.waitFor({ timeout: 70000 });
       const elapsed = Date.now() - start;
-      const body = (
-        await turn.locator(".evidence, :scope > p").first().innerText()
-      ).replace(/\s+/g, " ");
+      const body = (await turn.innerText()).replace(/\s+/g, " ");
       const ok = pattern.test(body);
       passed += Number(ok);
       console.log(JSON.stringify({ mode, question, ok, elapsed, body }));

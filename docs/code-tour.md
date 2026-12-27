@@ -1,6 +1,6 @@
 # Ask Doron, from a keystroke to a cited answer
 
-Open [the demo](https://benelisha.github.io/ai-knowledge-assistant/) in a browser. Open **How I built it** and select **Search**. Ask “Does he coach other engineers?” Reset the chat, select **MiniLM** and repeat the question. Wait for the model to load. The second run should find a Bank Hapoalim passage about mentoring junior Android developers.
+Open [the demo](https://benelisha.github.io/ai-knowledge-assistant/) in a supported browser. Ask “Does he coach other engineers?” MiniLM can find a Bank Hapoalim passage about mentoring junior Android developers. Run the Python example below to see why keyword search alone misses it.
 
 That difference is the reason for using a small sentence encoder. The model helps choose the source. The sentence about mentoring was written by a person. You can see both pieces independently in the code.
 
@@ -18,7 +18,7 @@ The weights function calculates each term's contribution to **BM25**, a ranking 
 
 ## 2. What happens when someone presses Enter?
 
-[Expo's entry point](../Frontend/index.tsx) starts React. The bundler selects the [web screen](../Frontend/app/screens/ChatScreen.web.tsx) in browsers and the [native screen](../Frontend/app/screens/ChatScreen.tsx) on Android and iOS. Both use [useChat](../Frontend/app/hooks/useChat.ts). Start reading at ask(input).
+[Expo's entry point](../Frontend/index.tsx) starts React. One [ChatScreen](../Frontend/app/screens/ChatScreen.tsx) uses the same [components](../Frontend/app/components) on iOS, Android and the web. It calls [useChat](../Frontend/app/hooks/useChat.ts). Start reading at ask(input).
 
 1. Trim the question to 220 characters and clear the input. Keep the visitor's wording for the transcript.
 2. [normalize](../Frontend/app/services/query.ts) removes filler and tries conservative spelling corrections. An unknown alphabetic word of at least five letters needs exactly one plausible vocabulary match with the same initial letter, one edit away. Swapped neighboring characters count as an edit.
@@ -33,12 +33,12 @@ Ask **“Which game reached a million downloads?”** in a fresh conversation. A
 
 | Term | Notes containing it | Contribution to Nirvana |
 | --- | ---: | ---: |
-| game | 3 | 3.32509 |
+| game | 3 | 3.31302 |
 | reached | 0 | 0 |
-| million | 1 | 4.54864 |
-| downloads | 2 | 3.81098 |
+| million | 1 | 4.53213 |
+| downloads | 2 | 3.79714 |
 
-The sum is **11.68471**. Search keeps at most two results scoring at least the larger of 0.5 or 75% of the winner. Here the cutoff is about 8.76. The runner-up scores only 2.42366. Nirvana is the sole result. The model can finish later and the displayed answer can stay identical.
+The sum is **11.64229**. Search keeps at most two results scoring at least the larger of 0.5 or 75% of the winner. Here the cutoff is about 8.73. The runner-up scores only 2.54037. Nirvana is the sole result. The model can finish later and the displayed answer can stay identical.
 
 To reproduce the calculation from the repository root after [setup](../README.md), run the following in a shell with the Python environment activated.
 
@@ -63,7 +63,7 @@ This shortcut for inspecting terms works for this example. The full search funct
 
 For **“Does he coach other engineers?”**, Python search returns an empty list. None of “coach”, “other” and “engineers” occurs as an exact indexed word. The browser can still find an answer.
 
-[Inference setup](../Frontend/app/services/inference.web.ts) enables MiniLM by default when workers and WebAssembly are available, data saver is off and reported device memory is at least 4 GB. Missing memory information defaults to 8 GB for this check. Native builds use search. On the web, choosing a different mode applies to future questions.
+[Inference setup](../Frontend/app/services/inference.ts) enables MiniLM by default when workers and WebAssembly are available, data saver is off and reported device memory is at least 4 GB. Missing memory information defaults to 8 GB for this check. Native builds use search.
 
 The [model worker](../Frontend/workers/model.js) runs separately from React so model computation does not occupy the interface thread.
 
@@ -74,25 +74,19 @@ The [model worker](../Frontend/workers/model.js) runs separately from React so m
 
 If search found nothing, the UI can show the winning passage as **Closest match**. If search already has results, MiniLM can only promote a note already in that set. A wrong keyword hit can therefore prevent a better semantic result. Some topics skip the model altogether. See [measured successes and misses](model-comparison.md).
 
-## 5. Where do Python, FastAPI and generation fit?
+## 5. How can a static page answer questions?
 
-The default path ends with evidence selection. Choose **FLAN-T5** to try retrieval-augmented generation (RAG). It takes a different route, starting with the same keyword results. It does not run MiniLM first.
+Static hosting describes the files the server returns. The JavaScript inside those files still runs, handles input, ranks documents and calls the local model. The browser has its own copy of the public index. GitHub Pages does not need a running Python server.
 
-1. With no evidence, stop. With evidence, [retrieve.js](../Frontend/public/retrieve.js) loads Pyodide, a Python runtime compiled for browsers, and the Python application in a worker.
-2. The worker invokes [FastAPI](../Backend/app/main.py) through ASGI, the interface Python web servers use to call applications. The request stays in memory. Pydantic validates the question and optional previous title. POST /retrieve returns a list of IDs, titles, links and passages. Uvicorn can expose the same app over HTTP during development.
-3. The browser checks that the count and ordered passage texts agree with TypeScript. A stale index or incompatible worker can stop generation here.
-4. [Google's FLAN-T5 Small](https://huggingface.co/google/flan-t5-small) is an instruction-tuned text-to-text transformer. Its encoder reads the retrieved context and question. Its decoder writes a short answer one token at a time. The [quantized browser version](https://huggingface.co/Xenova/flan-t5-small) uses about 95 MB of weights. Sampling is disabled and output is capped at 44 new tokens.
-5. The app trims punctuation, rejects very short or generic output and checks for a contiguous case-insensitive match in the evidence and again in the visible text. A valid phrase can highlight an answer. Unsupported wording is discarded. Even an exact quote can answer the wrong question, so the source stays visible.
-
-This explains why a fact-based test can give the same score with FLAN enabled or disabled. The test can already see the fact in the original passage. To evaluate generation separately, measure accepted quotes, relevance, errors and time to first useful answer.
+[FastAPI](../Backend/app/main.py) is an optional way to call the Python ranker. Pydantic validates a nonblank question of up to 220 characters and an optional previous title. POST /retrieve returns matching IDs, titles, URLs and passages. Run the [local example](../README.md) to inspect it. The website does not call that endpoint.
 
 ## 6. How does it stay responsive?
 
-React state holds what changes on screen. Refs hold values that must survive rendering without causing another render. A promise queue serializes worker calls. If a second question arrives while the first model is loading, the first request may finish but its sequence number is stale. It cannot edit the new turn. Switching modes increments a separate generation counter, stops workers and clears the queue. A timeout or load failure leaves search usable.
+React state holds what changes on screen. Refs hold values that must survive rendering without causing another render. A promise queue serializes worker calls. If a second question arrives while the first model is loading, the first request may finish but its sequence number is stale. It cannot edit the new turn. Unmounting the screen releases the worker. A timeout or load failure leaves search usable.
 
-The [header](../Frontend/app/components/Orb.web.tsx) uses a 2D canvas. A Fibonacci sphere distributes 16,500 points around a virtual globe, or 8,500 on narrow screens. Rotation, waves and projection turn those coordinates into moving dots. A ref lets the animation react to the busy flag without rebuilding the sphere. The effect signals activity. It does not visualize embeddings or model confidence.
+The [orb](../Frontend/app/components/Orb.tsx) is a link to [Adam Baskerville’s article on Fibonacci lattices](https://adambaskerville.github.io/posts/SphereSampling/). Divide the sphere into equal-area latitude bands and turn by the golden angle, π(3 − √5), between points. Using each band's midpoint avoids piling points on the poles. Rotate the coordinates, deform the radius with sine waves, then draw their projection in React Native SVG. The full header uses 4,800 points grouped into 14 paths by color and depth. The compact header samples every fourth point. Motion responds to loading and respects reduced motion.
 
-GitHub Pages serves the static Expo build. Model files and optional Python dependencies can require network downloads. The browser runs inference locally. The visitor's questions do not travel to a hosted inference API or the developer's laptop. Browser caching helps repeat visits, but offline startup is not guaranteed.
+GitHub Pages serves the static Expo build. Model files can require network downloads. The browser runs inference locally. The visitor's questions do not travel to a hosted inference API or the developer's laptop. Browser caching helps repeat visits, but offline startup is not guaranteed.
 
 ## 7. How to change a fact and check it
 
